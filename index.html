@@ -1,51 +1,85 @@
 <!DOCTYPE html>
-<html lang="ro" class="dark">
+<html lang="ro">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f8fafc" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Antrenament 2026–2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { background: #020617; color: #f8fafc; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #eef2f7;
+      color: #0f172a;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .safe-pb { padding-bottom: calc(5.2rem + env(safe-area-inset-bottom)); }
-    .safe-nav { padding-bottom: env(safe-area-inset-bottom); }
+    .app-shell {
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+    }
+    .premium-card {
+      background: #ffffff;
+      border: 1px solid rgba(226, 232, 240, 0.85);
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.03);
+    }
+    .glass-bar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    /* Spațiu generos jos astfel încât ultimul card (Km Bicicletă) să fie mereu vizibil peste bară */
+    .safe-pb {
+      padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    }
+    .safe-nav {
+      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+    }
   </style>
 </head>
-<body class="min-h-screen flex justify-center bg-slate-950">
-  <div id="app" class="w-full max-w-[430px] min-h-screen bg-slate-900 flex flex-col relative shadow-2xl border-x border-slate-800/80">
+<body class="min-h-screen flex justify-center">
+  <div id="app" class="app-shell w-full max-w-[430px] min-h-screen flex flex-col relative shadow-[0_0_50px_rgba(15,23,42,0.08)]">
     <!-- Top Bar -->
-    <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
+    <header class="sticky top-0 z-30 glass-bar border-b border-slate-200/80 px-3.5 py-2.5">
       <div class="flex items-center justify-between gap-2">
-        <button id="prevDayBtn" class="w-9 h-9 rounded-xl bg-slate-800 active:bg-slate-700 flex items-center justify-center text-slate-200 font-bold">‹</button>
+        <button id="prevDayBtn" aria-label="Ziua anterioară"
+          class="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700 font-bold text-lg shadow-inner">‹</button>
+
         <div class="text-center flex-1 min-w-0">
           <div class="flex items-center justify-center gap-1.5">
-            <span id="headerDate" class="text-sm font-bold text-white truncate"></span>
-            <button id="todayBtn" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-700 text-slate-200 active:bg-slate-600">Azi</button>
+            <span id="headerDate" class="text-[13px] font-bold text-slate-900 truncate"></span>
+            <button id="todayBtn"
+              class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-white active:scale-95 transition">Azi</button>
           </div>
-          <div class="flex items-center justify-center gap-1.5 mt-0.5">
-            <span id="weekBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300"></span>
-            <span id="syncDot" class="inline-flex items-center gap-1 text-[10px] text-slate-400">
-              <span class="w-2 h-2 rounded-full bg-slate-500"></span> Local
+          <div class="flex items-center justify-center gap-2 mt-1">
+            <span id="weekBadge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80"></span>
+            <span id="syncDot" class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+              <span class="w-2 h-2 rounded-full bg-slate-400"></span> Local
             </span>
           </div>
         </div>
-        <button id="nextDayBtn" class="w-9 h-9 rounded-xl bg-slate-800 active:bg-slate-700 flex items-center justify-center text-slate-200 font-bold">›</button>
+
+        <button id="nextDayBtn" aria-label="Ziua următoare"
+          class="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center text-slate-700 font-bold text-lg shadow-inner">›</button>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main id="mainContent" class="flex-1 overflow-y-auto no-scrollbar px-3 py-3 safe-pb space-y-3"></main>
+    <!-- Main Content (scroll nativ, fără blocaje de înălțime) -->
+    <main id="mainContent" class="flex-1 px-3.5 pt-3.5 safe-pb space-y-3.5"></main>
 
     <!-- Bottom Navigation -->
-    <nav class="fixed bottom-0 w-full max-w-[430px] z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 safe-nav">
-      <div class="grid grid-cols-6 gap-0.5 px-1 py-1.5" id="bottomNav"></div>
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 glass-bar border-t border-slate-200/80 shadow-[0_-10px_30px_-10px_rgba(15,23,42,0.08)] safe-nav px-2 pt-2">
+      <div class="grid grid-cols-6 gap-1" id="bottomNav"></div>
     </nav>
   </div>
 
@@ -112,7 +146,7 @@
     }
 
     function getPhaseLabel(week) {
-      return week <= 14 ? "Faza 1 (săpt.)" : "Faza 2 (2/3/4 săpt.)";
+      return week <= 14 ? "Faza 1 • săpt." : "Faza 2 • 2/3/4 săpt.";
     }
 
     function getCatPhaseLabel(cat, week) {
@@ -234,6 +268,15 @@
       localStorage.setItem(key, JSON.stringify(val));
     }
 
+    // Paletă culori premium deschise (clase statice pentru consistență)
+    const THEME = {
+      emerald: { bgSoft: "bg-emerald-50", borderSoft: "border-emerald-200", text: "text-emerald-600", textDark: "text-emerald-700", bar: "bg-gradient-to-r from-emerald-400 to-teal-500", solid: "bg-emerald-600 hover:bg-emerald-700", ring: "focus:border-emerald-500 focus:ring-emerald-500/20", checkBg: "bg-emerald-50/90 border-emerald-400", badge: "bg-emerald-600 text-white" },
+      indigo:  { bgSoft: "bg-indigo-50",  borderSoft: "border-indigo-200",  text: "text-indigo-600",  textDark: "text-indigo-700",  bar: "bg-gradient-to-r from-indigo-400 to-violet-500", solid: "bg-indigo-600 hover:bg-indigo-700",  ring: "focus:border-indigo-500 focus:ring-indigo-500/20",  checkBg: "bg-indigo-50/90 border-indigo-400",   badge: "bg-indigo-600 text-white" },
+      amber:   { bgSoft: "bg-amber-50",   borderSoft: "border-amber-200",   text: "text-amber-600",   textDark: "text-amber-700",   bar: "bg-gradient-to-r from-amber-400 to-orange-500",  solid: "bg-amber-500 hover:bg-amber-600",   ring: "focus:border-amber-500 focus:ring-amber-500/20",   checkBg: "bg-amber-50/90 border-amber-400",    badge: "bg-amber-500 text-white" },
+      sky:     { bgSoft: "bg-sky-50",     borderSoft: "border-sky-200",     text: "text-sky-600",     textDark: "text-sky-700",     bar: "bg-gradient-to-r from-sky-400 to-blue-500",      solid: "bg-sky-600 hover:bg-sky-700",       ring: "focus:border-sky-500 focus:ring-sky-500/20",       checkBg: "bg-sky-50/90 border-sky-400",        badge: "bg-sky-600 text-white" },
+      rose:    { bgSoft: "bg-rose-50",    borderSoft: "border-rose-200",    text: "text-rose-600",    textDark: "text-rose-700",    bar: "bg-gradient-to-r from-rose-400 to-pink-500",     solid: "bg-rose-600 hover:bg-rose-700",     ring: "focus:border-rose-500 focus:ring-rose-500/20",     checkBg: "bg-rose-50/90 border-rose-400",      badge: "bg-rose-600 text-white" }
+    };
+
     // Stare globală
     const state = {
       tab: "toate",
@@ -280,13 +323,13 @@
       const el = document.getElementById("syncDot");
       if (!el) return;
       if (state.syncStatus === "ok") {
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Cloud OK`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.2)]"></span> <span class="text-emerald-700">Cloud OK</span>`;
       } else if (state.syncStatus === "syncing") {
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Sync...`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> <span class="text-amber-700">Sync...</span>`;
       } else if (state.syncStatus === "error") {
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Eroare`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> <span class="text-rose-700">Eroare</span>`;
       } else {
-        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-500"></span> Local`;
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-slate-400"></span> Local`;
       }
     }
 
@@ -430,15 +473,20 @@
       document.getElementById("bottomNav").innerHTML = items.map(it => {
         const active = state.tab === it.id;
         return `
-          <button onclick="switchTab('${it.id}')" class="flex flex-col items-center justify-center py-1.5 rounded-xl transition ${active ? "bg-slate-800 text-white" : "text-slate-400 active:bg-slate-800/60"}">
+          <button onclick="switchTab('${it.id}')"
+            class="flex flex-col items-center justify-center py-1.5 rounded-2xl transition active:scale-95 ${active ? "bg-slate-900 text-white shadow-md shadow-slate-900/15" : "text-slate-500 hover:bg-slate-100"}">
             <span class="text-base leading-none">${it.icon}</span>
-            <span class="text-[10px] font-medium mt-1">${it.label}</span>
+            <span class="text-[10px] font-semibold mt-1 tracking-tight">${it.label}</span>
           </button>
         `;
       }).join("");
     }
 
-    window.switchTab = (t) => { state.tab = t; render(); };
+    window.switchTab = (t) => {
+      state.tab = t;
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
     window.setSummaryPeriod = (p) => { state.summaryPeriod = p; render(); };
 
     function renderSummaryBlock(dk, week) {
@@ -446,34 +494,35 @@
       let dates, titleLabel;
       if (p === "week") {
         dates = getWeekDates(week);
-        titleLabel = `Săptămâna ${week} (${dates.length} zile)`;
+        titleLabel = `Săptămâna ${week} • ${dates.length} zile`;
       } else if (p === "month") {
         dates = getMonthDates(state.date);
         const mName = state.date.toLocaleDateString("ro-RO", { month: "long", year: "numeric" });
-        titleLabel = `${mName} (${dates.length} zile)`;
+        titleLabel = `${mName} • ${dates.length} zile`;
       } else {
         dates = getYtdDates(state.date);
-        titleLabel = `YTD până la ${state.date.toLocaleDateString("ro-RO", { day: "numeric", month: "short" })} (${dates.length} zile)`;
+        titleLabel = `YTD până la ${state.date.toLocaleDateString("ro-RO", { day: "numeric", month: "short" })} • ${dates.length} zile`;
       }
 
       const st = calcRangeStats(dates);
 
       const row = (label, icon, color, done, target, unit) => {
+        const th = THEME[color];
         const realPct = st.pct(done, target);
         const barPct = st.pctCap(done, target);
         const doneFmt = unit === "km" ? done.toFixed(1) : Math.round(done).toLocaleString("ro-RO");
         const targetFmt = unit === "km" ? target.toFixed(1) : Math.round(target).toLocaleString("ro-RO");
         return `
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-slate-200 font-semibold">${icon} ${label}</span>
-              <div class="flex items-center gap-2">
-                <span class="text-slate-400">${doneFmt} / ${targetFmt} ${unit}</span>
-                <span class="font-bold text-${color}-400 w-9 text-right">${realPct}%</span>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-[12px]">
+              <span class="text-slate-700 font-semibold">${icon} ${label}</span>
+              <div class="flex items-center gap-2 tabular">
+                <span class="text-[11px] text-slate-500 font-medium">${doneFmt} / ${targetFmt} ${unit}</span>
+                <span class="font-bold ${th.textDark} w-10 text-right">${realPct}%</span>
               </div>
             </div>
-            <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-              <div class="h-full bg-${color}-500 rounded-full transition-all" style="width:${barPct}%"></div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${th.bar} rounded-full transition-all duration-300" style="width:${barPct}%"></div>
             </div>
           </div>
         `;
@@ -481,31 +530,31 @@
 
       const btn = (id, txt) => `
         <button onclick="setSummaryPeriod('${id}')"
-          class="flex-1 py-1.5 rounded-lg text-[11px] font-bold transition ${p === id ? "bg-emerald-500 text-slate-950" : "text-slate-300 active:bg-slate-700"}">
+          class="flex-1 py-1.5 rounded-xl text-[11px] font-bold transition ${p === id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-700"}">
           ${txt}
         </button>
       `;
 
       return `
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
+        <div class="premium-card rounded-3xl p-4 space-y-3.5">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-bold text-white uppercase tracking-wide">Total vs. Target</div>
-              <div class="text-[10px] text-slate-400 capitalize">${titleLabel}</div>
+              <div class="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Total vs. Target</div>
+              <div class="text-[11px] text-slate-500 font-medium capitalize mt-0.5">${titleLabel}</div>
             </div>
-            <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 text-right">
-              <div class="text-[9px] text-slate-400 leading-none">Media</div>
-              <div class="text-sm font-extrabold text-emerald-400 leading-tight">${st.overallPct}%</div>
+            <div class="px-3 py-1.5 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-right">
+              <div class="text-[9px] text-emerald-700 font-bold uppercase leading-none">Media</div>
+              <div class="text-sm font-extrabold text-emerald-700 tabular leading-tight">${st.overallPct}%</div>
             </div>
           </div>
 
-          <div class="flex bg-slate-900/90 p-1 rounded-xl gap-1">
+          <div class="flex bg-slate-100 p-1 rounded-2xl gap-1">
             ${btn("week", "Săpt.")}
             ${btn("month", "Lunar")}
             ${btn("ytd", "YTD")}
           </div>
 
-          <div class="space-y-2.5 pt-0.5">
+          <div class="space-y-3 pt-0.5">
             ${row("Abdomene", "🔥", "emerald", st.abdo.done, st.abdo.target, "rep")}
             ${row("Genoflexiuni", "🦵", "indigo", st.geno.done, st.geno.target, "rep")}
             ${row("Flotări", "💪", "amber", st.flot.done, st.flot.target, "rep")}
@@ -548,59 +597,71 @@
       const weekDays = getWeekDates(week);
       const dayLetters = ["L", "Ma", "Mi", "J", "V", "S", "D"];
 
-      const card = (tabId, title, icon, color, mainTxt, subTxt, pct) => `
-        <button onclick="switchTab('${tabId}')" class="w-full text-left bg-slate-800/80 border border-slate-700/70 rounded-2xl p-3 active:scale-[0.99] transition">
-          <div class="flex items-center justify-between mb-1.5">
-            <div class="flex items-center gap-2">
-              <span class="text-lg">${icon}</span>
-              <div>
-                <div class="text-sm font-bold text-white">${title}</div>
-                <div class="text-[11px] text-slate-400">${subTxt}</div>
+      const card = (tabId, title, icon, color, mainTxt, subTxt, pct) => {
+        const th = THEME[color];
+        return `
+          <button onclick="switchTab('${tabId}')" class="w-full text-left premium-card rounded-3xl p-3.5 active:scale-[0.985] transition">
+            <div class="flex items-center justify-between mb-2.5 gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl ${th.bgSoft} border ${th.borderSoft} flex items-center justify-center text-xl shrink-0">${icon}</div>
+                <div class="min-w-0">
+                  <div class="text-[14px] font-bold text-slate-900 truncate">${title}</div>
+                  <div class="text-[11px] text-slate-500 font-medium truncate">${subTxt}</div>
+                </div>
+              </div>
+              <div class="text-right shrink-0 tabular">
+                <div class="text-base font-extrabold ${th.textDark} leading-tight">${pct}%</div>
+                <div class="text-[11px] font-semibold text-slate-500">${mainTxt}</div>
               </div>
             </div>
-            <div class="text-right">
-              <div class="text-sm font-bold text-${color}-400">${pct}%</div>
-              <div class="text-[11px] text-slate-300">${mainTxt}</div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${th.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
             </div>
-          </div>
-          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
-            <div class="h-full bg-${color}-500 rounded-full transition-all" style="width:${pct}%"></div>
-          </div>
-        </button>
-      `;
+          </button>
+        `;
+      };
 
       return `
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 flex items-center gap-4">
-          <div class="relative w-20 h-20 shrink-0">
-            <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="${r}" stroke="#0f172a" stroke-width="8" fill="none" />
-              <circle cx="40" cy="40" r="${r}" stroke="#10b981" stroke-width="8" fill="none"
+        <!-- Hero Card -->
+        <div class="premium-card rounded-3xl p-4 flex items-center gap-4 bg-gradient-to-br from-white via-white to-emerald-50/60">
+          <div class="relative w-[86px] h-[86px] shrink-0">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 80 80">
+              <defs>
+                <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#059669" />
+                </linearGradient>
+              </defs>
+              <circle cx="40" cy="40" r="${r}" stroke="#e2e8f0" stroke-width="7.5" fill="none" />
+              <circle cx="40" cy="40" r="${r}" stroke="url(#heroGrad)" stroke-width="7.5" fill="none"
                 stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${offset}" />
             </svg>
-            <div class="absolute inset-0 flex items-center justify-center">
-              <span class="text-lg font-extrabold text-white">${overallPct}%</span>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span class="text-xl font-extrabold text-slate-900 tabular leading-none">${overallPct}%</span>
+              <span class="text-[9px] font-bold text-slate-400 uppercase mt-0.5">azi</span>
             </div>
           </div>
-          <div class="flex-1 grid grid-cols-2 gap-2">
-            <div class="bg-slate-900/70 rounded-xl p-2 text-center">
-              <div class="text-[10px] text-slate-400">Serii azi</div>
-              <div class="text-base font-bold text-white">${doneSets}/${totalSets}</div>
+          <div class="flex-1 grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-50/90 border border-slate-200/70 rounded-2xl p-2.5 text-center">
+              <div class="text-[10px] font-semibold text-slate-500">Serii azi</div>
+              <div class="text-lg font-extrabold text-slate-900 tabular mt-0.5">${doneSets}<span class="text-xs font-semibold text-slate-400">/${totalSets}</span></div>
             </div>
-            <div class="bg-slate-900/70 rounded-xl p-2 text-center">
-              <div class="text-[10px] text-slate-400">Zile active S${week}</div>
-              <div class="text-base font-bold text-emerald-400">${activeDays}/7</div>
+            <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-2.5 text-center">
+              <div class="text-[10px] font-semibold text-emerald-700">Zile active</div>
+              <div class="text-lg font-extrabold text-emerald-700 tabular mt-0.5">${activeDays}<span class="text-xs font-semibold text-emerald-500">/7</span></div>
             </div>
           </div>
         </div>
 
         ${renderSummaryBlock(dk, week)}
 
-        <div class="bg-slate-800/60 border border-slate-700/50 rounded-2xl p-2.5">
-          <div class="flex justify-between items-center mb-1.5 px-1">
-            <span class="text-[11px] font-semibold text-slate-300">Săptămâna ${week} (L–D)</span>
-            <span class="text-[10px] text-slate-400">${getPhaseLabel(week)}</span>
+        <!-- Week Strip -->
+        <div class="premium-card rounded-3xl p-3">
+          <div class="flex justify-between items-center mb-2 px-1">
+            <span class="text-[11px] font-bold text-slate-700">Săptămâna ${week} (L–D)</span>
+            <span class="text-[10px] font-semibold text-slate-400">${getPhaseLabel(week)}</span>
           </div>
-          <div class="grid grid-cols-7 gap-1">
+          <div class="grid grid-cols-7 gap-1.5">
             ${weekDays.map((d, i) => {
               const k = toKey(d);
               const isSel = k === dk;
@@ -610,16 +671,18 @@
                           (Number(state.pasi[k]) || 0) > 0 ||
                           (Number(state.bike[k]) || 0) > 0;
               return `
-                <button onclick="selectDate('${k}')" class="py-1.5 rounded-xl text-center transition ${isSel ? "bg-emerald-500 text-slate-950 font-bold" : has ? "bg-slate-700 text-emerald-300" : "bg-slate-900/70 text-slate-400"}">
-                  <div class="text-[9px]">${dayLetters[i]}</div>
-                  <div class="text-xs font-semibold">${d.getDate()}</div>
+                <button onclick="selectDate('${k}')"
+                  class="py-2 rounded-2xl text-center transition active:scale-95 ${isSel ? "bg-slate-900 text-white shadow-md shadow-slate-900/20" : has ? "bg-emerald-50 text-emerald-700 border border-emerald-200/80" : "bg-slate-50 text-slate-500 border border-slate-100"}">
+                  <div class="text-[9px] font-semibold opacity-80">${dayLetters[i]}</div>
+                  <div class="text-xs font-bold tabular mt-0.5">${d.getDate()}</div>
                 </button>
               `;
             }).join("")}
           </div>
         </div>
 
-        <div class="space-y-2.5">
+        <!-- 5 Category Cards -->
+        <div class="space-y-3">
           ${card("abdo", "Abdomene", "🔥", "emerald", `${aDone}/${t.abdo.length} serii`, `${aReps}/${aTot} repetări azi`, pctAbdo)}
           ${card("geno", "Genoflexiuni", "🦵", "indigo", `${gDone}/${t.geno.length} serii`, `${gReps}/${gTot} repetări azi`, pctGeno)}
           ${card("flot", "Flotări", "💪", "amber", `${fDone}/${t.flot.length} serii`, `${fReps}/${fTot} repetări azi`, pctFlot)}
@@ -630,6 +693,7 @@
     }
 
     function renderExerciseTab(cat, title, icon, color, repsArr, dk, week) {
+      const th = THEME[color];
       const checks = getDayChecks(cat, dk, repsArr.length);
       const done = checks.filter(Boolean).length;
       const doneReps = checks.reduce((s, c, i) => s + (c ? repsArr[i] : 0), 0);
@@ -638,40 +702,40 @@
       const catLvl = cat === "flot" ? getLevel4w(week) : (cat === "abdo" || cat === "geno") ? getLevel3w(week) : getLevel(week);
 
       return `
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4">
-          <div class="flex items-center justify-between mb-2">
-            <div class="flex items-center gap-2">
-              <span class="text-2xl">${icon}</span>
+        <div class="premium-card rounded-3xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl ${th.bgSoft} border ${th.borderSoft} flex items-center justify-center text-2xl">${icon}</div>
               <div>
-                <h2 class="text-lg font-bold text-white leading-tight">${title}</h2>
-                <div class="text-xs text-slate-400">S${week} • Nivel ${catLvl} (${getCatPhaseLabel(cat, week)})</div>
+                <h2 class="text-lg font-extrabold text-slate-900 leading-tight">${title}</h2>
+                <div class="text-[11px] font-medium text-slate-500 mt-0.5">S${week} • Nivel ${catLvl} • ${getCatPhaseLabel(cat, week)}</div>
               </div>
             </div>
-            <div class="text-right">
-              <div class="text-xl font-extrabold text-${color}-400">${pct}%</div>
-              <div class="text-[11px] text-slate-300">${doneReps}/${totalReps} rep</div>
+            <div class="text-right tabular">
+              <div class="text-2xl font-extrabold ${th.textDark} leading-none">${pct}%</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-1">${doneReps}/${totalReps} rep</div>
             </div>
           </div>
-          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden mb-3">
-            <div class="h-full bg-${color}-500 transition-all" style="width:${pct}%"></div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full ${th.bar} transition-all duration-300" style="width:${pct}%"></div>
           </div>
-          <div class="flex gap-2">
-            <button onclick="setAllSets('${cat}','${dk}',${repsArr.length},true)" class="flex-1 py-2 rounded-xl bg-${color}-500 text-slate-950 font-bold text-xs active:opacity-80">Bifează toate</button>
-            <button onclick="setAllSets('${cat}','${dk}',${repsArr.length},false)" class="px-4 py-2 rounded-xl bg-slate-700 text-slate-200 font-semibold text-xs active:bg-slate-600">Resetează</button>
+          <div class="flex gap-2 pt-0.5">
+            <button onclick="setAllSets('${cat}','${dk}',${repsArr.length},true)" class="flex-1 py-2.5 rounded-2xl ${th.solid} text-white font-bold text-xs shadow-sm active:scale-[0.98] transition">Bifează toate</button>
+            <button onclick="setAllSets('${cat}','${dk}',${repsArr.length},false)" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs active:scale-[0.98] transition">Resetează</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-3">
           ${repsArr.map((rep, i) => {
             const on = checks[i];
             return `
               <button onclick="toggleSet('${cat}','${dk}',${repsArr.length},${i})"
-                class="p-4 rounded-2xl border text-left transition active:scale-[0.97] ${on ? `bg-${color}-500/20 border-${color}-400 text-white` : "bg-slate-800/70 border-slate-700/70 text-slate-200"}">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="text-[11px] font-semibold uppercase tracking-wide ${on ? `text-${color}-300` : "text-slate-400"}">Seria ${i + 1}</span>
-                  <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${on ? `bg-${color}-500 text-slate-950` : "bg-slate-900 text-slate-600"}">${on ? "✓" : ""}</span>
+                class="p-4 rounded-3xl border text-left transition active:scale-[0.96] shadow-sm ${on ? `${th.checkBg} shadow-md` : "bg-white border-slate-200/90 hover:border-slate-300"}">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-bold uppercase tracking-wider ${on ? th.textDark : "text-slate-400"}">Seria ${i + 1}</span>
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition ${on ? th.badge : "bg-slate-100 text-slate-400 border border-slate-200"}">${on ? "✓" : ""}</span>
                 </div>
-                <div class="text-2xl font-extrabold">${rep} <span class="text-xs font-medium text-slate-400">rep</span></div>
+                <div class="text-3xl font-extrabold text-slate-900 tabular leading-none">${rep} <span class="text-xs font-semibold text-slate-400">rep</span></div>
               </button>
             `;
           }).join("")}
@@ -693,39 +757,42 @@
 
       return `
         <!-- Pași -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+        <div class="premium-card rounded-3xl p-4 space-y-3.5">
           <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-white">👟 Pași (S${week})</h2>
-              <div class="text-xs text-slate-400">Target săptămânal: ${t.pasiWeek.toLocaleString("ro-RO")}</div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-xl">👟</div>
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Pași (S${week})</h2>
+                <div class="text-[11px] font-medium text-slate-500">Target săpt.: ${t.pasiWeek.toLocaleString("ro-RO")}</div>
+              </div>
             </div>
-            <div class="text-right">
-              <div class="text-lg font-extrabold text-sky-400">${pPct}%</div>
-              <div class="text-[11px] text-slate-300">${pWeek.toLocaleString("ro-RO")} total</div>
+            <div class="text-right tabular">
+              <div class="text-xl font-extrabold text-sky-700 leading-none">${pPct}%</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-1">${pWeek.toLocaleString("ro-RO")} total</div>
             </div>
           </div>
-          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
-            <div class="h-full bg-sky-500 transition-all" style="width:${pPct}%"></div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-blue-500 transition-all duration-300" style="width:${pPct}%"></div>
           </div>
           <div class="flex gap-2 items-center">
             <input type="number" min="0" step="100" value="${pToday || ""}" placeholder="Pași azi"
               onchange="setCardio('pasi','${dk}',this.value)"
-              class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-sky-500" />
-            <button onclick="setCardio('pasi','${dk}',0)" class="px-3 py-2.5 rounded-xl bg-slate-700 text-xs text-slate-200 font-semibold">0</button>
+              class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 font-bold tabular focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/15" />
+            <button onclick="setCardio('pasi','${dk}',0)" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 font-bold">0</button>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            ${[1000, 2000, 5000].map(v => `<button onclick="addCardio('pasi','${dk}',${v})" class="py-2 rounded-xl bg-sky-500/20 border border-sky-500/40 text-sky-300 text-xs font-bold active:bg-sky-500/30">+${v.toLocaleString("ro-RO")}</button>`).join("")}
+            ${[1000, 2000, 5000].map(v => `<button onclick="addCardio('pasi','${dk}',${v})" class="py-2.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-700 text-xs font-bold tabular active:scale-95 transition">+${v.toLocaleString("ro-RO")}</button>`).join("")}
           </div>
-          <div class="grid grid-cols-7 gap-1 pt-1">
+          <div class="grid grid-cols-7 gap-1.5 pt-1">
             ${days.map((d, i) => {
               const val = Number(state.pasi[toKey(d)]) || 0;
               const h = Math.min(100, Math.round((val / 12000) * 100));
               return `
                 <div class="flex flex-col items-center">
-                  <div class="w-full h-12 bg-slate-900 rounded-lg flex items-end overflow-hidden p-0.5">
-                    <div class="w-full bg-sky-500 rounded" style="height:${h}%"></div>
+                  <div class="w-full h-14 bg-slate-100 rounded-xl flex items-end overflow-hidden p-0.5">
+                    <div class="w-full bg-gradient-to-t from-sky-500 to-sky-300 rounded-lg transition-all" style="height:${h}%"></div>
                   </div>
-                  <span class="text-[9px] text-slate-400 mt-1">${dayLabels[i]}</span>
+                  <span class="text-[10px] font-semibold text-slate-500 mt-1">${dayLabels[i]}</span>
                 </div>
               `;
             }).join("")}
@@ -733,39 +800,42 @@
         </div>
 
         <!-- Km Bicicletă -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+        <div class="premium-card rounded-3xl p-4 space-y-3.5">
           <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-base font-bold text-white">🚴 Km Bicicletă (S${week})</h2>
-              <div class="text-xs text-slate-400">Target săptămânal: ${t.bikeWeek} km</div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-xl">🚴</div>
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Km Bicicletă (S${week})</h2>
+                <div class="text-[11px] font-medium text-slate-500">Target săpt.: ${t.bikeWeek} km</div>
+              </div>
             </div>
-            <div class="text-right">
-              <div class="text-lg font-extrabold text-rose-400">${bPct}%</div>
-              <div class="text-[11px] text-slate-300">${bWeek.toFixed(1)} km</div>
+            <div class="text-right tabular">
+              <div class="text-xl font-extrabold text-rose-700 leading-none">${bPct}%</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-1">${bWeek.toFixed(1)} km</div>
             </div>
           </div>
-          <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden">
-            <div class="h-full bg-rose-500 transition-all" style="width:${bPct}%"></div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-rose-400 to-pink-500 transition-all duration-300" style="width:${bPct}%"></div>
           </div>
           <div class="flex gap-2 items-center">
             <input type="number" min="0" step="0.1" value="${bToday || ""}" placeholder="Km azi"
               onchange="setCardio('bike','${dk}',this.value)"
-              class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white font-bold focus:outline-none focus:border-rose-500" />
-            <button onclick="setCardio('bike','${dk}',0)" class="px-3 py-2.5 rounded-xl bg-slate-700 text-xs text-slate-200 font-semibold">0</button>
+              class="flex-1 bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 font-bold tabular focus:outline-none focus:bg-white focus:border-rose-500 focus:ring-4 focus:ring-rose-500/15" />
+            <button onclick="setCardio('bike','${dk}',0)" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs text-slate-700 font-bold">0</button>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            ${[5, 10, 20].map(v => `<button onclick="addCardio('bike','${dk}',${v})" class="py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-bold active:bg-rose-500/30">+${v} km</button>`).join("")}
+            ${[5, 10, 20].map(v => `<button onclick="addCardio('bike','${dk}',${v})" class="py-2.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold tabular active:scale-95 transition">+${v} km</button>`).join("")}
           </div>
-          <div class="grid grid-cols-7 gap-1 pt-1">
+          <div class="grid grid-cols-7 gap-1.5 pt-1">
             ${days.map((d, i) => {
               const val = Number(state.bike[toKey(d)]) || 0;
               const h = Math.min(100, Math.round((val / Math.max(10, t.bikeWeek / 3)) * 100));
               return `
                 <div class="flex flex-col items-center">
-                  <div class="w-full h-12 bg-slate-900 rounded-lg flex items-end overflow-hidden p-0.5">
-                    <div class="w-full bg-rose-500 rounded" style="height:${h}%"></div>
+                  <div class="w-full h-14 bg-slate-100 rounded-xl flex items-end overflow-hidden p-0.5">
+                    <div class="w-full bg-gradient-to-t from-rose-500 to-rose-300 rounded-lg transition-all" style="height:${h}%"></div>
                   </div>
-                  <span class="text-[9px] text-slate-400 mt-1">${dayLabels[i]}</span>
+                  <span class="text-[10px] font-semibold text-slate-500 mt-1">${dayLabels[i]}</span>
                 </div>
               `;
             }).join("")}
@@ -812,7 +882,7 @@
         );
         cells.push(`
           <button ${inRange ? `onclick="selectDate('${k}')"` : "disabled"}
-            class="aspect-square rounded-xl text-xs font-semibold flex items-center justify-center transition ${!inRange ? "text-slate-700" : isSel ? "bg-emerald-500 text-slate-950 font-bold" : hasAny ? "bg-slate-700 text-emerald-300" : "bg-slate-900/70 text-slate-300"}">
+            class="aspect-square rounded-2xl text-xs font-bold tabular flex items-center justify-center transition ${!inRange ? "text-slate-300" : isSel ? "bg-slate-900 text-white shadow-md" : hasAny ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-50 text-slate-600 hover:bg-slate-100"}">
             ${day}
           </button>
         `);
@@ -823,78 +893,78 @@
         const tw = getTargetsForWeek(w);
         const isCur = w === week;
         rows.push(`
-          <tr class="${isCur ? "bg-emerald-500/20 text-emerald-200 font-bold" : "border-t border-slate-800 text-slate-300"}">
-            <td class="py-1.5 px-1.5">S${w}</td>
-            <td class="py-1.5 px-1">${tw.abdo.reduce((a,b)=>a+b,0)}</td>
-            <td class="py-1.5 px-1">${tw.geno.reduce((a,b)=>a+b,0)}</td>
-            <td class="py-1.5 px-1">${tw.flot.reduce((a,b)=>a+b,0)}</td>
-            <td class="py-1.5 px-1">${tw.bikeWeek} km</td>
+          <tr class="${isCur ? "bg-emerald-50 text-emerald-900 font-bold" : "border-t border-slate-100 text-slate-700"} tabular">
+            <td class="py-2 px-2">S${w}</td>
+            <td class="py-2 px-1">${tw.abdo.reduce((a,b)=>a+b,0)}</td>
+            <td class="py-2 px-1">${tw.geno.reduce((a,b)=>a+b,0)}</td>
+            <td class="py-2 px-1">${tw.flot.reduce((a,b)=>a+b,0)}</td>
+            <td class="py-2 px-2">${tw.bikeWeek} km</td>
           </tr>
         `);
       }
 
       return `
         <!-- Cloud Sync Card -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
+        <div class="premium-card rounded-3xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <div class="text-sm font-bold text-white">☁️ Sincronizare Supabase</div>
-            <span class="text-[11px] px-2 py-0.5 rounded-full ${state.syncStatus === "ok" ? "bg-emerald-500/20 text-emerald-300" : state.syncStatus === "error" ? "bg-rose-500/20 text-rose-300" : "bg-slate-700 text-slate-300"}">
+            <div class="text-sm font-extrabold text-slate-900">☁️ Sincronizare Supabase</div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${state.syncStatus === "ok" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : state.syncStatus === "error" ? "bg-rose-50 text-rose-700 border border-rose-200" : "bg-slate-100 text-slate-600"}">
               ${state.syncStatus === "ok" ? "Conectat" : state.syncStatus === "syncing" ? "Sync..." : state.syncStatus === "error" ? "Eroare" : "Local"}
             </span>
           </div>
-          <div class="text-[11px] text-slate-400">
+          <div class="text-[11px] text-slate-500 font-medium">
             ${state.syncMsg ? state.syncMsg : "Conectat automat la proiectul tău Supabase."}
             ${state.lastSync ? ` (${state.lastSync})` : ""}
           </div>
           <div class="flex gap-2">
-            <button onclick="pushToCloud()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs">Salvează în cloud</button>
-            <button onclick="pullFromCloud()" class="flex-1 py-2 rounded-xl bg-slate-700 text-slate-200 font-semibold text-xs">Încarcă din cloud</button>
+            <button onclick="pushToCloud()" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm active:scale-[0.98] transition">Salvează în cloud</button>
+            <button onclick="pullFromCloud()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs active:scale-[0.98] transition">Încarcă din cloud</button>
           </div>
-          <details class="text-xs text-slate-400 pt-1">
-            <summary class="cursor-pointer font-semibold text-slate-300">Setări conexiune</summary>
-            <div class="space-y-2 mt-2">
-              <input id="sbUrl" value="${cfg.url}" placeholder="Project URL" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
-              <input id="sbKey" value="${cfg.key}" placeholder="Publishable / Anon Key" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
-              <input id="sbId" value="${cfg.id}" placeholder="Sync ID" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-[11px] text-white" />
-              <button onclick="saveSyncConfig()" class="w-full py-1.5 rounded-lg bg-slate-700 text-white font-semibold">Salvează setări</button>
+          <details class="text-xs text-slate-500 pt-1">
+            <summary class="cursor-pointer font-bold text-slate-700">Setări conexiune</summary>
+            <div class="space-y-2 mt-2.5">
+              <input id="sbUrl" value="${cfg.url}" placeholder="Project URL" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-900 font-medium focus:outline-none focus:border-emerald-500" />
+              <input id="sbKey" value="${cfg.key}" placeholder="Publishable / Anon Key" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-900 font-medium focus:outline-none focus:border-emerald-500" />
+              <input id="sbId" value="${cfg.id}" placeholder="Sync ID" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-[11px] text-slate-900 font-medium focus:outline-none focus:border-emerald-500" />
+              <button onclick="saveSyncConfig()" class="w-full py-2 rounded-xl bg-slate-900 text-white font-bold">Salvează setări</button>
             </div>
           </details>
         </div>
 
         <!-- Calendar lunar -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3.5">
-          <div class="flex items-center justify-between mb-2">
-            <button onclick="changeMonth(-1)" class="w-8 h-8 rounded-lg bg-slate-700 text-white font-bold">‹</button>
-            <div class="text-sm font-bold text-white capitalize">${monthName}</div>
-            <button onclick="changeMonth(1)" class="w-8 h-8 rounded-lg bg-slate-700 text-white font-bold">›</button>
+        <div class="premium-card rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <button onclick="changeMonth(-1)" class="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg">‹</button>
+            <div class="text-sm font-extrabold text-slate-900 capitalize">${monthName}</div>
+            <button onclick="changeMonth(1)" class="w-9 h-9 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-lg">›</button>
           </div>
-          <div class="grid grid-cols-7 gap-1 text-center text-[10px] text-slate-400 mb-1">
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold text-slate-400 mb-1.5">
             <div>L</div><div>Ma</div><div>Mi</div><div>J</div><div>V</div><div>S</div><div>D</div>
           </div>
-          <div class="grid grid-cols-7 gap-1">${cells.join("")}</div>
+          <div class="grid grid-cols-7 gap-1.5">${cells.join("")}</div>
         </div>
 
         <!-- Backup JSON -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3.5 flex gap-2">
-          <button onclick="exportBackup()" class="flex-1 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold">⬇ Export JSON</button>
-          <label class="flex-1 py-2 rounded-xl bg-slate-700 text-white text-xs font-semibold text-center cursor-pointer">
+        <div class="premium-card rounded-3xl p-3.5 flex gap-2">
+          <button onclick="exportBackup()" class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">⬇ Export JSON</button>
+          <label class="flex-1 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold text-center cursor-pointer transition">
             ⬆ Import JSON
             <input type="file" accept=".json,application/json" onchange="importBackup(event)" class="hidden" />
           </label>
         </div>
 
         <!-- Tabel progresie S1–S53 -->
-        <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3.5">
-          <div class="text-sm font-bold text-white mb-2">Tabel progresie S1–S53 (rep/zi)</div>
-          <div class="max-h-64 overflow-y-auto no-scrollbar rounded-xl border border-slate-800">
+        <div class="premium-card rounded-3xl p-4">
+          <div class="text-sm font-extrabold text-slate-900 mb-2.5">Tabel progresie S1–S53 (rep/zi)</div>
+          <div class="max-h-72 overflow-y-auto no-scrollbar rounded-2xl border border-slate-200/80">
             <table class="w-full text-[11px] text-left">
-              <thead class="bg-slate-900 text-slate-400 sticky top-0">
+              <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
                 <tr>
-                  <th class="py-1.5 px-1.5">Săpt.</th>
-                  <th class="py-1.5 px-1">Abdo</th>
-                  <th class="py-1.5 px-1">Geno</th>
-                  <th class="py-1.5 px-1">Flot.</th>
-                  <th class="py-1.5 px-1">Bic.</th>
+                  <th class="py-2 px-2">Săpt.</th>
+                  <th class="py-2 px-1">Abdo</th>
+                  <th class="py-2 px-1">Geno</th>
+                  <th class="py-2 px-1">Flot.</th>
+                  <th class="py-2 px-2">Bic.</th>
                 </tr>
               </thead>
               <tbody>${rows.join("")}</tbody>
