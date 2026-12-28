@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#09090b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>Fitness Mobil • 2026–2027</title>
-    <!-- Tailwind CSS -->
+    <title>Fitness Mobil • 2026–2027 (Supabase)</title>
+    <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -21,6 +21,8 @@
             }
         }
     </script>
+    <!-- Supabase JS SDK v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +53,6 @@
             box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
             overflow-x: hidden;
         }
-        /* Safe areas */
         .header-safe {
             padding-top: calc(0.65rem + var(--safe-top));
         }
@@ -61,14 +62,10 @@
         .bottom-nav-safe {
             padding-bottom: calc(0.45rem + var(--safe-bottom));
         }
-        /* Scrollbar subtil */
         ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: #18181b; }
         ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Efect tactil pentru carduri și butoane */
         .tap-card {
             transition: transform 0.12s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s, border-color 0.2s;
             touch-action: manipulation;
@@ -76,15 +73,11 @@
         .tap-card:active {
             transform: scale(0.96);
         }
-
-        /* Animație cerc SVG */
         .progress-ring-circle {
             transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
             transform: rotate(-90deg);
             transform-origin: 50% 50%;
         }
-
-        /* Ascunde săgețile de la input number */
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
             -webkit-appearance: none;
@@ -100,22 +93,30 @@
     <div class="app-shell flex flex-col border-x border-zinc-900/80">
 
         <!-- ==================== HEADER STICKY COMPACT ==================== -->
-        <header class="sticky top-0 z-30 bg-zinc-950/92 backdrop-blur-lg border-b border-zinc-800/80 px-3.5 pb-2.5 header-safe">
-            <!-- Rând 1: Titlu + Săptămână & Fază -->
+        <header class="sticky top-0 z-30 bg-zinc-950/95 backdrop-blur-lg border-b border-zinc-800/80 px-3.5 pb-2.5 header-safe">
+            <!-- Rând 1: Titlu + Săptămână/Fază + Status Supabase + Azi -->
             <div class="flex items-center justify-between gap-2 mb-2">
                 <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 via-sky-500 to-purple-500 flex items-center justify-center shrink-0 shadow-md">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 via-sky-500 to-indigo-500 flex items-center justify-center shrink-0 shadow-md">
                         <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M6.5 6.5h11"/><path d="M6.5 17.5h11"/><path d="M3 10v4"/><path d="M21 10v4"/><path d="M6.5 12h11"/>
                         </svg>
                     </div>
                     <div class="truncate">
-                        <h1 class="text-sm font-black tracking-tight text-white leading-none truncate">
-                            Fitness <span class="text-emerald-400">2026–2027</span>
-                        </h1>
+                        <div class="flex items-center gap-1.5">
+                            <h1 class="text-sm font-black tracking-tight text-white leading-none truncate">
+                                Fitness <span class="text-emerald-400">26–27</span>
+                            </h1>
+                            <!-- Indicator Status Sincronizare Supabase -->
+                            <button type="button" onclick="switchTab('calendar')" id="hdr-sync-pill"
+                                class="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-zinc-900 border border-zinc-800 text-[9px] font-bold text-zinc-400 shrink-0">
+                                <span id="hdr-sync-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+                                <span id="hdr-sync-text">Local</span>
+                            </button>
+                        </div>
                         <div class="flex items-center gap-1.5 mt-0.5">
                             <span id="hdr-week-badge" class="text-[10px] font-extrabold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.2 rounded-md">S1</span>
-                            <span id="hdr-phase-badge" class="text-[10px] font-semibold text-zinc-400 truncate">Faza 1: săptămânal</span>
+                            <span id="hdr-phase-badge" class="text-[10px] font-semibold text-zinc-400 truncate">F1: săpt.</span>
                         </div>
                     </div>
                 </div>
@@ -149,13 +150,10 @@
         <!-- ==================== CONȚINUT PRINCIPAL ==================== -->
         <main class="flex-1 px-3.5 pt-3.5 space-y-3.5 main-safe">
 
-            <!-- ========== 1. TAB: TOATE (DASHBOARD PROGRES & INDICATORI) ========== -->
+            <!-- ========== 1. TAB: TOATE (DASHBOARD) ========== -->
             <section id="view-all" class="space-y-3.5">
-
-                <!-- Card Hero Rezumat General cu Progress Ring SVG -->
                 <div class="bg-gradient-to-br from-zinc-900 via-zinc-900 to-zinc-950 border border-zinc-800 rounded-3xl p-4 shadow-xl">
                     <div class="flex items-center gap-4">
-                        <!-- Cerc SVG Progres General -->
                         <div class="relative w-24 h-24 shrink-0">
                             <svg class="w-24 h-24" viewBox="0 0 100 100">
                                 <circle cx="50" cy="50" r="42" fill="none" stroke="#27272a" stroke-width="9"></circle>
@@ -164,9 +162,9 @@
                                     stroke-dasharray="263.89" stroke-dashoffset="263.89"></circle>
                                 <defs>
                                     <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#22c55e"/>
-                                        <stop offset="50%" stop-color="#38bdf8"/>
-                                        <stop offset="100%" stop-color="#a855f7"/>
+                                        <stop offset="0%" stop-color="#10b981"/>
+                                        <stop offset="50%" stop-color="#6366f1"/>
+                                        <stop offset="100%" stop-color="#f43f5e"/>
                                     </linearGradient>
                                 </defs>
                             </svg>
@@ -176,11 +174,10 @@
                             </div>
                         </div>
 
-                        <!-- Indicatori Generali -->
                         <div class="flex-1 min-w-0 space-y-2">
                             <div>
                                 <h2 class="text-sm font-black text-white">Progres General</h2>
-                                <p id="hero-status-sub" class="text-[11px] text-zinc-400">Media celor 5 categorii</p>
+                                <p class="text-[11px] text-zinc-400">Media celor 5 categorii</p>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
                                 <div class="bg-zinc-950/80 border border-zinc-800/80 rounded-xl p-2">
@@ -195,21 +192,20 @@
                         </div>
                     </div>
 
-                    <!-- Mini-sumar Săptămânal (L-D) -->
                     <div class="mt-3.5 pt-3 border-t border-zinc-800/80">
                         <div class="flex items-center justify-between mb-2">
-                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Activitate Săptămâna <span id="hero-week-num">1</span></span>
-                            <span id="hero-week-level" class="text-[10px] font-bold text-sky-400">Nivel 0</span>
+                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Săptămâna <span id="hero-week-num">1</span> (L–D)</span>
+                            <span id="hero-week-level" class="text-[10px] font-bold text-indigo-400">Nivel 0</span>
                         </div>
                         <div id="hero-week-dots" class="grid grid-cols-7 gap-1.5"></div>
                     </div>
                 </div>
 
-                <!-- 5 Carduri Individuale de Progres & Indicatori -->
+                <!-- 5 Carduri Interactive -->
                 <div class="space-y-2.5" id="dashboard-cards"></div>
             </section>
 
-            <!-- ========== 2. TAB: ABDOMENE ========== -->
+            <!-- ========== 2. TAB: ABDOMENE (EMERALD) ========== -->
             <section id="view-abs" class="hidden space-y-3.5">
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
@@ -227,137 +223,111 @@
                             <div id="abs-week-pct" class="text-[10px] font-bold text-emerald-400 mt-0.5">Săpt: 0%</div>
                         </div>
                     </div>
-
                     <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
                         <div id="abs-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
                     </div>
-
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="completeAllExercise('abs')" class="min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tap-card">
-                            Bifează toate
-                        </button>
-                        <button type="button" onclick="resetExerciseDay('abs')" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tap-card">
-                            Resetează ziua
-                        </button>
+                        <button type="button" onclick="completeAllExercise('abs')" class="min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tap-card">Bifează toate</button>
+                        <button type="button" onclick="resetExerciseDay('abs')" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tap-card">Resetează ziua</button>
                     </div>
                 </div>
-
                 <div id="abs-grid" class="grid grid-cols-2 gap-2.5"></div>
             </section>
 
-            <!-- ========== 3. TAB: GENOFLEXIUNI ========== -->
+            <!-- ========== 3. TAB: GENOFLEXIUNI (INDIGO) ========== -->
             <section id="view-squats" class="hidden space-y-3.5">
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                            <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v16"/><path d="M5 9l7-5 7 5"/><path d="M5 15l7 5 7-5"/></svg>
                             </div>
                             <div>
                                 <h2 class="text-base font-black text-white leading-tight">Genoflexiuni</h2>
-                                <p id="squats-formula" class="text-[11px] font-bold text-sky-400">2×20, 2×10</p>
+                                <p id="squats-formula" class="text-[11px] font-bold text-indigo-400">2×20, 2×10</p>
                             </div>
                         </div>
                         <div class="text-right">
                             <div class="text-lg font-black text-white leading-none"><span id="squats-done">0</span><span class="text-xs text-zinc-500 font-bold">/<span id="squats-total">60</span></span></div>
-                            <div id="squats-week-pct" class="text-[10px] font-bold text-sky-400 mt-0.5">Săpt: 0%</div>
+                            <div id="squats-week-pct" class="text-[10px] font-bold text-indigo-400 mt-0.5">Săpt: 0%</div>
                         </div>
                     </div>
-
                     <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
-                        <div id="squats-bar" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+                        <div id="squats-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 0%"></div>
                     </div>
-
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="completeAllSquats()" class="min-h-[44px] rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 font-extrabold text-xs tap-card">
-                            Bifează toate
-                        </button>
-                        <button type="button" onclick="resetSquatsDay()" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tap-card">
-                            Resetează ziua
-                        </button>
+                        <button type="button" onclick="completeAllSquats()" class="min-h-[44px] rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs tap-card">Bifează toate</button>
+                        <button type="button" onclick="resetSquatsDay()" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tap-card">Resetează ziua</button>
                     </div>
                 </div>
-
                 <div id="squats-grid" class="grid grid-cols-2 gap-3"></div>
             </section>
 
-            <!-- ========== 4. TAB: FLOTĂRI ========== -->
+            <!-- ========== 4. TAB: FLOTĂRI (AMBER) ========== -->
             <section id="view-pushups" class="hidden space-y-3.5">
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-2xl bg-orange-500/15 border border-orange-500/30 text-orange-400 flex items-center justify-center shrink-0">
+                            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 17h16"/><path d="M6 17l3-7h6l3 7"/><circle cx="12" cy="6" r="2"/></svg>
                             </div>
                             <div>
                                 <h2 class="text-base font-black text-white leading-tight">Flotări</h2>
-                                <p id="pushups-formula" class="text-[11px] font-bold text-orange-400">4×5, 4×3, 4×2</p>
+                                <p id="pushups-formula" class="text-[11px] font-bold text-amber-400">4×5, 4×3, 4×2</p>
                             </div>
                         </div>
                         <div class="text-right">
                             <div class="text-lg font-black text-white leading-none"><span id="pushups-done">0</span><span class="text-xs text-zinc-500 font-bold">/<span id="pushups-total">40</span></span></div>
-                            <div id="pushups-week-pct" class="text-[10px] font-bold text-orange-400 mt-0.5">Săpt: 0%</div>
+                            <div id="pushups-week-pct" class="text-[10px] font-bold text-amber-400 mt-0.5">Săpt: 0%</div>
                         </div>
                     </div>
-
                     <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
-                        <div id="pushups-bar" class="h-full bg-orange-500 transition-all duration-300" style="width: 0%"></div>
+                        <div id="pushups-bar" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
                     </div>
-
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="completeAllExercise('pushups')" class="min-h-[44px] rounded-xl bg-orange-500 hover:bg-orange-400 text-zinc-950 font-extrabold text-xs tap-card">
-                            Bifează toate
-                        </button>
-                        <button type="button" onclick="resetExerciseDay('pushups')" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tap-card">
-                            Resetează ziua
-                        </button>
+                        <button type="button" onclick="completeAllExercise('pushups')" class="min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs tap-card">Bifează toate</button>
+                        <button type="button" onclick="resetExerciseDay('pushups')" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-bold text-xs tap-card">Resetează ziua</button>
                     </div>
                 </div>
-
                 <div id="pushups-groups" class="space-y-3"></div>
             </section>
 
-            <!-- ========== 5. TAB: CARDIO (PAȘI + KM BICICLETĂ) ========== -->
+            <!-- ========== 5. TAB: CARDIO (PAȘI = SKY, BICICLETĂ = ROSE) ========== -->
             <section id="view-cardio" class="hidden space-y-4">
-                <!-- Sub-Card: Pași -->
+                <!-- Pași -->
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-2xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
+                            <div class="w-10 h-10 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/></svg>
                             </div>
                             <div>
                                 <h2 class="text-base font-black text-white leading-tight">Pași</h2>
-                                <p class="text-[11px] font-bold text-purple-400">Țintă: 50.000 / săpt</p>
+                                <p class="text-[11px] font-bold text-sky-400">Țintă: 50.000 / săpt</p>
                             </div>
                         </div>
                         <div class="text-right">
                             <div class="text-base font-black text-white leading-none"><span id="steps-week-sum">0</span></div>
-                            <div id="steps-pct-label" class="text-[10px] font-bold text-purple-400 mt-0.5">0% din 50k</div>
+                            <div id="steps-pct-label" class="text-[10px] font-bold text-sky-400 mt-0.5">0% din 50k</div>
                         </div>
                     </div>
-
                     <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
-                        <div id="steps-bar" class="h-full bg-purple-500 transition-all duration-300" style="width: 0%"></div>
+                        <div id="steps-bar" class="h-full bg-sky-500 transition-all duration-300" style="width: 0%"></div>
                     </div>
-
-                    <!-- Input Zi Selectată -->
                     <div class="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <label for="steps-day-input" class="text-xs font-bold text-zinc-300">Pași introduși azi</label>
-                            <button type="button" onclick="resetStepsDay()" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-300 px-2 py-1">Reset zi</button>
+                            <button type="button" onclick="resetStepsDay()" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-300 px-2 py-1">Resetează ziua</button>
                         </div>
                         <input id="steps-day-input" type="number" inputmode="numeric" min="0" step="100" placeholder="0 pași"
                             oninput="onStepsDayInput(this.value)"
-                            class="w-full min-h-[48px] bg-zinc-900 border border-zinc-700 focus:border-purple-400 rounded-xl px-3.5 text-lg font-black text-white outline-none transition-colors" />
+                            class="w-full min-h-[48px] bg-zinc-900 border border-zinc-700 focus:border-sky-400 rounded-xl px-3.5 text-lg font-black text-white outline-none transition-colors" />
                         <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="quickAddSteps(1000)" class="min-h-[44px] rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-xs font-extrabold tap-card">+1.000</button>
-                            <button type="button" onclick="quickAddSteps(2000)" class="min-h-[44px] rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-xs font-extrabold tap-card">+2.000</button>
-                            <button type="button" onclick="quickAddSteps(5000)" class="min-h-[44px] rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-xs font-extrabold tap-card">+5.000</button>
+                            <button type="button" onclick="quickAddSteps(1000)" class="min-h-[44px] rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-extrabold tap-card">+1.000</button>
+                            <button type="button" onclick="quickAddSteps(2000)" class="min-h-[44px] rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-extrabold tap-card">+2.000</button>
+                            <button type="button" onclick="quickAddSteps(5000)" class="min-h-[44px] rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 text-xs font-extrabold tap-card">+5.000</button>
                         </div>
                     </div>
-
-                    <!-- Mini Grafic L-D -->
                     <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-2xl p-3">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Săptămâna <span id="steps-chart-week">1</span> (L–D)</span>
@@ -367,45 +337,40 @@
                     </div>
                 </div>
 
-                <!-- Sub-Card: Km Bicicletă -->
+                <!-- Km Bicicletă -->
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3.5">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
-                            <div class="w-10 h-10 rounded-2xl bg-yellow-500/15 border border-yellow-500/30 text-yellow-400 flex items-center justify-center shrink-0">
+                            <div class="w-10 h-10 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/></svg>
                             </div>
                             <div>
                                 <h2 class="text-base font-black text-white leading-tight">Km Bicicletă</h2>
-                                <p class="text-[11px] font-bold text-yellow-400">Țintă: <span id="bike-week-target">50</span> km / săpt</p>
+                                <p class="text-[11px] font-bold text-rose-400">Țintă: <span id="bike-week-target">50</span> km / săpt</p>
                             </div>
                         </div>
                         <div class="text-right">
                             <div class="text-base font-black text-white leading-none"><span id="bike-week-sum">0</span> <span class="text-xs text-zinc-500">km</span></div>
-                            <div id="bike-pct-label" class="text-[10px] font-bold text-yellow-400 mt-0.5">0%</div>
+                            <div id="bike-pct-label" class="text-[10px] font-bold text-rose-400 mt-0.5">0%</div>
                         </div>
                     </div>
-
                     <div class="w-full h-3 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
-                        <div id="bike-bar" class="h-full bg-yellow-500 transition-all duration-300" style="width: 0%"></div>
+                        <div id="bike-bar" class="h-full bg-rose-500 transition-all duration-300" style="width: 0%"></div>
                     </div>
-
-                    <!-- Input Zi Selectată -->
                     <div class="bg-zinc-950/70 border border-zinc-800 rounded-2xl p-3 space-y-2.5">
                         <div class="flex items-center justify-between">
                             <label for="bike-day-input" class="text-xs font-bold text-zinc-300">Kilometri parcurși azi</label>
-                            <button type="button" onclick="resetBikeDay()" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-300 px-2 py-1">Reset zi</button>
+                            <button type="button" onclick="resetBikeDay()" class="text-[11px] font-bold text-zinc-500 hover:text-zinc-300 px-2 py-1">Resetează ziua</button>
                         </div>
                         <input id="bike-day-input" type="number" inputmode="decimal" min="0" step="0.1" placeholder="0 km"
                             oninput="onBikeDayInput(this.value)"
-                            class="w-full min-h-[48px] bg-zinc-900 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3.5 text-lg font-black text-white outline-none transition-colors" />
+                            class="w-full min-h-[48px] bg-zinc-900 border border-zinc-700 focus:border-rose-400 rounded-xl px-3.5 text-lg font-black text-white outline-none transition-colors" />
                         <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="quickAddBike(5)" class="min-h-[44px] rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/30 text-yellow-300 text-xs font-extrabold tap-card">+5 km</button>
-                            <button type="button" onclick="quickAddBike(10)" class="min-h-[44px] rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/30 text-yellow-300 text-xs font-extrabold tap-card">+10 km</button>
-                            <button type="button" onclick="quickAddBike(20)" class="min-h-[44px] rounded-xl bg-yellow-500/15 hover:bg-yellow-500/25 border border-yellow-500/30 text-yellow-300 text-xs font-extrabold tap-card">+20 km</button>
+                            <button type="button" onclick="quickAddBike(5)" class="min-h-[44px] rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-extrabold tap-card">+5 km</button>
+                            <button type="button" onclick="quickAddBike(10)" class="min-h-[44px] rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-extrabold tap-card">+10 km</button>
+                            <button type="button" onclick="quickAddBike(20)" class="min-h-[44px] rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-extrabold tap-card">+20 km</button>
                         </div>
                     </div>
-
-                    <!-- Mini Grafic L-D -->
                     <div class="bg-zinc-950/60 border border-zinc-800/80 rounded-2xl p-3">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Săptămâna <span id="bike-chart-week">1</span> (L–D)</span>
@@ -416,7 +381,7 @@
                 </div>
             </section>
 
-            <!-- ========== 6. TAB: CALENDAR & BACKUP ========== -->
+            <!-- ========== 6. TAB: CALENDAR, SUPABASE & BACKUP ========== -->
             <section id="view-calendar" class="hidden space-y-3.5">
                 <!-- Calendar Lunar -->
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
@@ -430,33 +395,76 @@
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </button>
                     </div>
-
                     <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-zinc-500 uppercase">
                         <div>L</div><div>M</div><div>M</div><div>J</div><div>V</div><div>S</div><div>D</div>
                     </div>
                     <div id="calendar-month-grid" class="grid grid-cols-7 gap-1.5"></div>
                 </div>
 
+                <!-- Sincronizare Cloud (Supabase) -->
+                <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm font-black text-white flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                Sincronizare Cloud (Supabase)
+                            </h3>
+                            <p id="sb-status-detail" class="text-[11px] text-zinc-400 mt-0.5">Status: Local (neconfigurat)</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div>
+                            <label for="sb-url-input" class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Project URL</label>
+                            <input id="sb-url-input" type="url" placeholder="https://xxxxxx.supabase.co"
+                                class="w-full min-h-[42px] bg-zinc-950 border border-zinc-700 focus:border-emerald-400 rounded-xl px-3 text-xs text-white outline-none" />
+                        </div>
+                        <div>
+                            <label for="sb-key-input" class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">Anon / Publishable Key</label>
+                            <input id="sb-key-input" type="password" placeholder="eyJ... sau sb_publishable_..."
+                                class="w-full min-h-[42px] bg-zinc-950 border border-zinc-700 focus:border-emerald-400 rounded-xl px-3 text-xs text-white outline-none" />
+                        </div>
+                        <div>
+                            <label for="sb-id-input" class="block text-[10px] font-bold text-zinc-400 uppercase mb-1">ID Profil Sync</label>
+                            <input id="sb-id-input" type="text" placeholder="main_workout_data"
+                                class="w-full min-h-[42px] bg-zinc-950 border border-zinc-700 focus:border-emerald-400 rounded-xl px-3 text-xs text-white outline-none" />
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="saveSupabaseConfigAndConnect()" class="w-full min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tap-card">
+                        Salvează config & Conectează
+                    </button>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="pullFromSupabase(true)" class="min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-sky-300 font-bold text-xs tap-card">
+                            Descarcă din cloud
+                        </button>
+                        <button type="button" onclick="pushToSupabase(true)" class="min-h-[42px] rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-emerald-300 font-bold text-xs tap-card">
+                            Încarcă în cloud
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Backup JSON -->
                 <div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-4 space-y-3">
                     <div>
-                        <h3 class="text-sm font-black text-white">Backup Local (Telefon)</h3>
+                        <h3 class="text-sm font-black text-white">Backup JSON</h3>
                         <p class="text-[11px] text-zinc-400 mt-0.5 leading-relaxed">
-                            Datele sunt salvate automat în <code class="text-emerald-400">localStorage</code> pe telefonul tău. Poți exporta o copie JSON oricând.
+                            Exportă toate cele 5 categorii într-un fișier `.json` sau importă o copie existentă (se sincronizează automat și în Supabase dacă e activ).
                         </p>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="exportBackupJSON()" class="min-h-[44px] rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-xs tap-card flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="exportBackupJSON()" class="min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-xs tap-card flex items-center justify-center gap-1.5">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                            Exportă JSON
+                            Exportă Backup
                         </button>
                         <label class="cursor-pointer min-h-[44px] rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-xs tap-card flex items-center justify-center gap-1.5">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                            Importă JSON
+                            Importă Backup
                             <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
                         </label>
                     </div>
-                    <button type="button" onclick="openResetModal()" class="w-full min-h-[42px] rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 font-bold text-xs tap-card">
+                    <button type="button" onclick="openResetModal()" class="w-full min-h-[42px] rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-bold text-xs tap-card">
                         Resetează toate datele
                     </button>
                 </div>
@@ -468,15 +476,16 @@
                         <span class="text-[10px] text-zinc-400">Faza 2 începe la S15</span>
                     </div>
                     <div class="overflow-x-auto max-h-[360px] overflow-y-auto rounded-2xl border border-zinc-800">
-                        <table class="w-full text-left border-collapse text-[11px] min-w-[560px]">
+                        <table class="w-full text-left border-collapse text-[11px] min-w-[540px]">
                             <thead class="sticky top-0 bg-zinc-950 z-10">
                                 <tr class="border-b border-zinc-800 text-zinc-400 uppercase text-[10px]">
                                     <th class="py-2.5 px-2.5">Săpt.</th>
                                     <th class="py-2.5 px-2">Fază</th>
-                                    <th class="py-2.5 px-2 text-emerald-400">Abdo</th>
-                                    <th class="py-2.5 px-2 text-sky-400">Geno</th>
-                                    <th class="py-2.5 px-2 text-orange-400">Flotări</th>
-                                    <th class="py-2.5 px-2 text-right text-yellow-400">Bicicletă</th>
+                                    <th class="py-2.5 px-2 text-emerald-400">Abdo/zi</th>
+                                    <th class="py-2.5 px-2 text-indigo-400">Geno/zi</th>
+                                    <th class="py-2.5 px-2 text-amber-400">Flotări/zi</th>
+                                    <th class="py-2.5 px-2 text-sky-400">Pași/săpt</th>
+                                    <th class="py-2.5 px-2 text-right text-rose-400">Bike/săpt</th>
                                 </tr>
                             </thead>
                             <tbody id="progression-table-body" class="divide-y divide-zinc-800/70"></tbody>
@@ -484,13 +493,12 @@
                     </div>
                 </div>
             </section>
-
         </main>
 
         <!-- ==================== FIXED BOTTOM NAV BAR ==================== -->
         <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-zinc-950/95 backdrop-blur-xl border-t border-zinc-800/90 px-1.5 pt-1.5 bottom-nav-safe">
             <div class="grid grid-cols-6 gap-0.5">
-                <button type="button" data-tab="all" onclick="switchTab('all')" class="nav-btn min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 tap-card text-emerald-400">
+                <button type="button" data-tab="all" onclick="switchTab('all')" class="nav-btn min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 tap-card text-emerald-400 bg-zinc-900">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                     <span class="text-[10px] font-bold">Toate</span>
                 </button>
@@ -523,12 +531,12 @@
                 <div>
                     <h3 class="text-base font-black text-white">Ștergi toate datele?</h3>
                     <p class="text-xs text-zinc-400 mt-1 leading-relaxed">
-                        Toate bifele, pașii și kilometrii de bicicletă vor fi șterși definitiv din acest telefon.
+                        Toate bifele, pașii și kilometrii vor fi șterși din telefon (și sincronizați în cloud dacă Supabase este activ).
                     </p>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
                     <button type="button" onclick="closeResetModal()" class="min-h-[44px] rounded-xl bg-zinc-800 text-zinc-200 font-bold text-xs tap-card">Anulează</button>
-                    <button type="button" onclick="confirmResetAll()" class="min-h-[44px] rounded-xl bg-red-500 text-white font-extrabold text-xs tap-card">Da, șterge</button>
+                    <button type="button" onclick="confirmResetAll()" class="min-h-[44px] rounded-xl bg-rose-500 text-white font-extrabold text-xs tap-card">Da, șterge</button>
                 </div>
             </div>
         </div>
@@ -545,7 +553,17 @@
     <!-- ==================== JAVASCRIPT ==================== -->
     <script>
         /* =========================================================
-           1. CHEI LOCALSTORAGE SEPARATE (EXACT CELE 5 CERUTE)
+           1. CONFIGURARE SUPABASE (POȚI LIPI DATELE AICI SAU ÎN APP)
+           ========================================================= */
+        const DEFAULT_SUPABASE_URL = 'PUNE_AICI_PROJECT_URL';
+        const DEFAULT_SUPABASE_ANON_KEY = 'PUNE_AICI_ANON_KEY';
+        const DEFAULT_SYNC_ID = 'main_workout_data';
+
+        const SUPABASE_CONFIG_KEY = 'supabase_sync_config_v1';
+        const SUPABASE_TABLE = 'workout_sync';
+
+        /* =========================================================
+           2. CHEI LOCALSTORAGE SEPARATE (CELE 5 CATEGORII)
            ========================================================= */
         const KEYS = {
             abs: 'abdomene_progress_2026_2027_v1',
@@ -579,9 +597,8 @@
             if (w <= 14) return w - 1;                          // Faza 1 (S1–S14): săptămânal
             return 13 + Math.floor((w - 13) / 2);               // Faza 2 (S15–S53): la 2 săptămâni
         }
-
         function getPhaseLabel(w) {
-            return w <= 14 ? 'Faza 1: săptămânal' : 'Faza 2: la 2 săpt.';
+            return w <= 14 ? 'F1: săptămânal' : 'F2: la 2 săpt.';
         }
 
         function buildProgram() {
@@ -640,7 +657,7 @@
         });
 
         /* =========================================================
-           2. STARE IZOLATĂ PENTRU FIECARE CATEGORIE
+           3. STARE LOCALĂ + HELPERI
            ========================================================= */
         function readJSON(key, fallback) {
             try {
@@ -655,7 +672,7 @@
         }
 
         let absState = readJSON(KEYS.abs, {});
-        let squatsState = readJSON(KEYS.squats, {}); // complet izolat
+        let squatsState = readJSON(KEYS.squats, {});
         let pushupsState = readJSON(KEYS.pushups, {});
         let stepsState = readJSON(KEYS.steps, {});
         let bikeState = readJSON(KEYS.bike, {});
@@ -687,16 +704,195 @@
         function formatKm(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, ''); }
 
         /* =========================================================
-           3. NAVIGARE TAB-URI & ZILE
+           4. SINCRONIZARE CLOUD SUPABASE (PULL + PUSH DEBOUNCED 800ms)
+           ========================================================= */
+        let supabaseClient = null;
+        let syncDebounceTimer = null;
+
+        function getSupabaseConfig() {
+            const saved = readJSON(SUPABASE_CONFIG_KEY, {});
+            const url = (saved.url || DEFAULT_SUPABASE_URL || '').trim();
+            const key = (saved.key || DEFAULT_SUPABASE_ANON_KEY || '').trim();
+            const syncId = (saved.syncId || DEFAULT_SYNC_ID || 'main_workout_data').trim();
+            return { url, key, syncId };
+        }
+
+        function isSupabaseConfigured(cfg = getSupabaseConfig()) {
+            return Boolean(
+                cfg.url && cfg.key &&
+                cfg.url.startsWith('http') &&
+                !cfg.url.includes('PUNE_AICI') &&
+                !cfg.key.includes('PUNE_AICI') &&
+                window.supabase &&
+                typeof window.supabase.createClient === 'function'
+            );
+        }
+
+        function setSyncStatus(state, detail = '') {
+            const dot = document.getElementById('hdr-sync-dot');
+            const text = document.getElementById('hdr-sync-text');
+            const detailEl = document.getElementById('sb-status-detail');
+            if (!dot || !text) return;
+
+            const map = {
+                local:   { dot: 'bg-zinc-500',    label: 'Local',              desc: 'Status: Local (neconfigurat)' },
+                syncing: { dot: 'bg-amber-400 animate-pulse', label: 'Se sincronizează...', desc: 'Status: Se sincronizează cu Supabase...' },
+                synced:  { dot: 'bg-emerald-400', label: 'Sincronizat',        desc: 'Status: Sincronizat cu Supabase' },
+                error:   { dot: 'bg-rose-500',    label: 'Eroare',             desc: 'Status: Eroare sincronizare' }
+            };
+            const s = map[state] || map.local;
+            dot.className = `w-1.5 h-1.5 rounded-full ${s.dot}`;
+            text.textContent = s.label;
+            if (detailEl) detailEl.textContent = detail || s.desc;
+        }
+
+        function initSupabaseClient() {
+            const cfg = getSupabaseConfig();
+            const urlIn = document.getElementById('sb-url-input');
+            const keyIn = document.getElementById('sb-key-input');
+            const idIn = document.getElementById('sb-id-input');
+            if (urlIn && !cfg.url.includes('PUNE_AICI')) urlIn.value = cfg.url;
+            if (keyIn && !cfg.key.includes('PUNE_AICI')) keyIn.value = cfg.key;
+            if (idIn) idIn.value = cfg.syncId;
+
+            if (!isSupabaseConfigured(cfg)) {
+                supabaseClient = null;
+                setSyncStatus('local');
+                return false;
+            }
+            try {
+                supabaseClient = window.supabase.createClient(cfg.url, cfg.key);
+                setSyncStatus('synced', `Conectat (ID: ${cfg.syncId})`);
+                return true;
+            } catch (e) {
+                supabaseClient = null;
+                setSyncStatus('error', 'Eroare inițializare client Supabase');
+                return false;
+            }
+        }
+
+        function buildSyncPayload() {
+            return {
+                version: 5,
+                [KEYS.abs]: absState,
+                [KEYS.squats]: squatsState,
+                [KEYS.pushups]: pushupsState,
+                [KEYS.steps]: stepsState,
+                [KEYS.bike]: bikeState
+            };
+        }
+
+        function applySyncPayload(p) {
+            if (!p || typeof p !== 'object') return;
+            if (p[KEYS.abs] && typeof p[KEYS.abs] === 'object') absState = p[KEYS.abs];
+            if (p[KEYS.squats] && typeof p[KEYS.squats] === 'object') squatsState = p[KEYS.squats];
+            if (p[KEYS.pushups] && typeof p[KEYS.pushups] === 'object') pushupsState = p[KEYS.pushups];
+            if (p[KEYS.steps] && typeof p[KEYS.steps] === 'object') stepsState = p[KEYS.steps];
+            if (p[KEYS.bike] && typeof p[KEYS.bike] === 'object') bikeState = p[KEYS.bike];
+
+            writeJSON(KEYS.abs, absState);
+            writeJSON(KEYS.squats, squatsState);
+            writeJSON(KEYS.pushups, pushupsState);
+            writeJSON(KEYS.steps, stepsState);
+            writeJSON(KEYS.bike, bikeState);
+        }
+
+        async function pullFromSupabase(showFeedback = false) {
+            const cfg = getSupabaseConfig();
+            if (!supabaseClient && !initSupabaseClient()) {
+                if (showFeedback) showToast('Configurează întâi Supabase!');
+                return;
+            }
+            setSyncStatus('syncing');
+            try {
+                const { data, error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .select('data, updated_at')
+                    .eq('id', cfg.syncId)
+                    .maybeSingle();
+
+                if (error) throw error;
+
+                if (data && data.data && typeof data.data === 'object') {
+                    applySyncPayload(data.data);
+                    renderAll();
+                    const ts = data.updated_at ? new Date(data.updated_at).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' }) : '';
+                    setSyncStatus('synced', `Sincronizat ${ts ? 'la ' + ts : ''}`);
+                    if (showFeedback) showToast('Date descărcate din cloud!');
+                } else {
+                    setSyncStatus('synced', 'Cloud gol (ID nou)');
+                    if (showFeedback) showToast('Nu există date în cloud pentru acest ID.');
+                }
+            } catch (err) {
+                console.error('Supabase pull error:', err);
+                setSyncStatus('error', `Eroare pull: ${err.message || 'verifică URL/cheia'}`);
+                if (showFeedback) showToast('Eroare la descărcare din Supabase.');
+            }
+        }
+
+        async function pushToSupabase(showFeedback = false) {
+            const cfg = getSupabaseConfig();
+            if (!supabaseClient && !initSupabaseClient()) {
+                if (showFeedback) showToast('Configurează întâi Supabase!');
+                return;
+            }
+            setSyncStatus('syncing');
+            try {
+                const { error } = await supabaseClient
+                    .from(SUPABASE_TABLE)
+                    .upsert({
+                        id: cfg.syncId,
+                        data: buildSyncPayload(),
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: 'id' });
+
+                if (error) throw error;
+
+                const ts = new Date().toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' });
+                setSyncStatus('synced', `Sincronizat la ${ts}`);
+                if (showFeedback) showToast('Date salvate în cloud!');
+            } catch (err) {
+                console.error('Supabase push error:', err);
+                setSyncStatus('error', `Eroare push: ${err.message || 'verifică URL/cheia'}`);
+                if (showFeedback) showToast('Eroare la salvarea în Supabase.');
+            }
+        }
+
+        function scheduleSupabasePush() {
+            if (!supabaseClient && !isSupabaseConfigured()) return;
+            clearTimeout(syncDebounceTimer);
+            setSyncStatus('syncing');
+            syncDebounceTimer = setTimeout(() => {
+                pushToSupabase(false);
+            }, 800);
+        }
+
+        async function saveSupabaseConfigAndConnect() {
+            const url = document.getElementById('sb-url-input').value.trim();
+            const key = document.getElementById('sb-key-input').value.trim();
+            const syncId = document.getElementById('sb-id-input').value.trim() || DEFAULT_SYNC_ID;
+
+            if (!url.startsWith('http') || !key) {
+                showToast('Introdu un Project URL și o cheie valide.');
+                return;
+            }
+            writeJSON(SUPABASE_CONFIG_KEY, { url, key, syncId });
+            if (initSupabaseClient()) {
+                await pullFromSupabase(true);
+            }
+        }
+
+        /* =========================================================
+           5. NAVIGARE TAB-URI & ZILE
            ========================================================= */
         function switchTab(tab) {
             activeTab = tab;
             const activeColors = {
                 all: 'text-emerald-400',
                 abs: 'text-emerald-400',
-                squats: 'text-sky-400',
-                pushups: 'text-orange-400',
-                cardio: 'text-purple-400',
+                squats: 'text-indigo-400',
+                pushups: 'text-amber-400',
+                cardio: 'text-sky-400',
                 calendar: 'text-white'
             };
 
@@ -743,12 +939,11 @@
         }
 
         /* =========================================================
-           4. CALCULE PROGRES PENTRU TOATE CELE 5 CATEGORII
+           6. CALCULE PROGRES & DASHBOARD „TOATE”
            ========================================================= */
         function calcCategoryStats(day) {
             const weekDays = getWeekDays(day.weekNumber);
 
-            // Abdomene
             const absC = getAbsChecks(day.key);
             const absDone = day.abs.sets.reduce((s, r, i) => s + (absC[i] ? r : 0), 0);
             const absPct = Math.round((absDone / day.abs.total) * 100);
@@ -760,7 +955,6 @@
             }, 0);
             const absWeekPct = Math.round((absWeekDone / absWeekTotal) * 100);
 
-            // Genoflexiuni
             const sqC = getSquatsChecks(day.key);
             const sqDone = day.squats.sets.reduce((s, r, i) => s + (sqC[i] ? r : 0), 0);
             const sqPct = Math.round((sqDone / day.squats.total) * 100);
@@ -772,7 +966,6 @@
             }, 0);
             const sqWeekPct = Math.round((sqWeekDone / sqWeekTotal) * 100);
 
-            // Flotări
             const puC = getPushupsChecks(day.key);
             const puDone = day.pushups.sets.reduce((s, r, i) => s + (puC[i] ? r : 0), 0);
             const puPct = Math.round((puDone / day.pushups.total) * 100);
@@ -784,17 +977,13 @@
             }, 0);
             const puWeekPct = Math.round((puWeekDone / puWeekTotal) * 100);
 
-            // Pași (săptămânal 50.000)
             const stepsDay = getStepsVal(day.key);
             const stepsWeekSum = weekDays.reduce((s, d) => s + getStepsVal(d.key), 0);
             const stepsPct = Math.min(100, Math.round((stepsWeekSum / WEEKLY_STEPS_TARGET) * 100));
 
-            // Bicicletă (săptămânal 50 + level*10)
             const bikeDay = getBikeVal(day.key);
             const bikeWeekSum = Math.round(weekDays.reduce((s, d) => s + getBikeVal(d.key), 0) * 10) / 10;
             const bikePct = Math.min(100, Math.round((bikeWeekSum / day.bikeTarget) * 100));
-
-            const totalPct = Math.round((absPct + sqPct + puPct + stepsPct + bikePct) / 5);
 
             return {
                 abs: { done: absDone, total: day.abs.total, pct: absPct, setsDone: absSetsDone, setsTotal: 8, weekPct: absWeekPct },
@@ -802,7 +991,7 @@
                 pushups: { done: puDone, total: day.pushups.total, pct: puPct, setsDone: puSetsDone, setsTotal: 12, weekPct: puWeekPct },
                 steps: { day: stepsDay, weekSum: stepsWeekSum, target: WEEKLY_STEPS_TARGET, pct: stepsPct },
                 bike: { day: bikeDay, weekSum: bikeWeekSum, target: day.bikeTarget, pct: bikePct },
-                totalPct,
+                totalPct: Math.round((absPct + sqPct + puPct + stepsPct + bikePct) / 5),
                 totalSetsDone: absSetsDone + sqSetsDone + puSetsDone,
                 weekDays
             };
@@ -819,9 +1008,6 @@
             return count;
         }
 
-        /* =========================================================
-           5. RENDER HEADER & PAGINA PRINCIPALĂ „TOATE”
-           ========================================================= */
         function renderHeader() {
             const d = getSelectedDay();
             document.getElementById('hdr-week-badge').textContent = `S${d.weekNumber}`;
@@ -843,7 +1029,6 @@
             const d = getSelectedDay();
             const st = calcCategoryStats(d);
 
-            // Hero Progress Ring (r=42 -> circumference = 263.89)
             const circ = 263.89;
             document.getElementById('hero-ring').style.strokeDashoffset = String(circ - (st.totalPct / 100) * circ);
             document.getElementById('hero-pct').textContent = `${st.totalPct}%`;
@@ -852,7 +1037,6 @@
             document.getElementById('hero-week-num').textContent = d.weekNumber;
             document.getElementById('hero-week-level').textContent = `Nivel ${d.level}`;
 
-            // Mini-sumar săptămânal (L-D)
             const dotsEl = document.getElementById('hero-week-dots');
             dotsEl.innerHTML = '';
             st.weekDays.forEach(wd => {
@@ -863,79 +1047,55 @@
                 pill.onclick = () => { selectedDayKey = wd.key; renderAll(); };
                 pill.className = `flex flex-col items-center py-1.5 rounded-xl border tap-card ${isSel ? 'bg-zinc-800 border-white/40' : 'bg-zinc-950/60 border-zinc-800/80'}`;
                 const dotColor = sets === 24 ? 'bg-emerald-400' : sets > 0 ? 'bg-amber-400' : 'bg-zinc-700';
-                pill.innerHTML = `
-                    <span class="text-[10px] font-bold ${isSel ? 'text-white' : 'text-zinc-500'}">${RO_DAYS_SHORT[wd.date.getDay()]}</span>
-                    <span class="w-2 h-2 rounded-full mt-1 ${dotColor}"></span>
-                `;
+                pill.innerHTML = `<span class="text-[10px] font-bold ${isSel ? 'text-white' : 'text-zinc-500'}">${RO_DAYS_SHORT[wd.date.getDay()]}</span><span class="w-2 h-2 rounded-full mt-1 ${dotColor}"></span>`;
                 dotsEl.appendChild(pill);
             });
 
-            // Cele 5 Carduri de Categorii
             const cards = [
                 {
-                    tab: 'abs',
-                    name: 'Abdomene',
-                    color: '#22c55e',
+                    tab: 'abs', name: 'Abdomene',
                     bgIcon: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-                    barCls: 'bg-emerald-500',
-                    pctCls: 'text-emerald-400',
+                    barCls: 'bg-emerald-500', pctCls: 'text-emerald-400',
                     icon: '<path d="M12 2c0 4-4 6-4 10a4 4 0 0 0 8 0c0-1.5-.5-3-1.5-4.5 1 2 0 4.5-2.5 4.5s-2.5-2-2.5-3.5C9.5 6.5 12 4.5 12 2z"/>',
                     primary: `${st.abs.done} / ${st.abs.total} rep`,
                     secondary: `${st.abs.setsDone}/${st.abs.setsTotal} serii azi • Rămas: ${st.abs.total - st.abs.done} rep`,
-                    weekInfo: `Săpt: ${st.abs.weekPct}%`,
-                    pct: st.abs.pct
+                    weekInfo: `Săpt: ${st.abs.weekPct}%`, pct: st.abs.pct
                 },
                 {
-                    tab: 'squats',
-                    name: 'Genoflexiuni',
-                    color: '#38bdf8',
-                    bgIcon: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
-                    barCls: 'bg-sky-400',
-                    pctCls: 'text-sky-400',
+                    tab: 'squats', name: 'Genoflexiuni',
+                    bgIcon: 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
+                    barCls: 'bg-indigo-500', pctCls: 'text-indigo-400',
                     icon: '<path d="M12 4v16"/><path d="M5 9l7-5 7 5"/><path d="M5 15l7 5 7-5"/>',
                     primary: `${st.squats.done} / ${st.squats.total} rep`,
                     secondary: `${st.squats.setsDone}/${st.squats.setsTotal} serii azi • Rămas: ${st.squats.total - st.squats.done} rep`,
-                    weekInfo: `Săpt: ${st.squats.weekPct}%`,
-                    pct: st.squats.pct
+                    weekInfo: `Săpt: ${st.squats.weekPct}%`, pct: st.squats.pct
                 },
                 {
-                    tab: 'pushups',
-                    name: 'Flotări',
-                    color: '#f97316',
-                    bgIcon: 'bg-orange-500/15 text-orange-400 border-orange-500/30',
-                    barCls: 'bg-orange-500',
-                    pctCls: 'text-orange-400',
+                    tab: 'pushups', name: 'Flotări',
+                    bgIcon: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                    barCls: 'bg-amber-500', pctCls: 'text-amber-400',
                     icon: '<path d="M4 17h16"/><path d="M6 17l3-7h6l3 7"/><circle cx="12" cy="6" r="2"/>',
                     primary: `${st.pushups.done} / ${st.pushups.total} rep`,
                     secondary: `${st.pushups.setsDone}/${st.pushups.setsTotal} serii azi • Rămas: ${st.pushups.total - st.pushups.done} rep`,
-                    weekInfo: `Săpt: ${st.pushups.weekPct}%`,
-                    pct: st.pushups.pct
+                    weekInfo: `Săpt: ${st.pushups.weekPct}%`, pct: st.pushups.pct
                 },
                 {
-                    tab: 'cardio',
-                    name: 'Pași',
-                    color: '#a855f7',
-                    bgIcon: 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-                    barCls: 'bg-purple-500',
-                    pctCls: 'text-purple-400',
+                    tab: 'cardio', name: 'Pași',
+                    bgIcon: 'bg-sky-500/15 text-sky-400 border-sky-500/30',
+                    barCls: 'bg-sky-500', pctCls: 'text-sky-400',
                     icon: '<path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0Z"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0Z"/>',
                     primary: `${st.steps.weekSum.toLocaleString('ro-RO')} / 50.000 pași`,
                     secondary: `Azi: ${st.steps.day.toLocaleString('ro-RO')} • Rămas: ${Math.max(0, 50000 - st.steps.weekSum).toLocaleString('ro-RO')}`,
-                    weekInfo: `Săpt. S${d.weekNumber}`,
-                    pct: st.steps.pct
+                    weekInfo: `S${d.weekNumber}`, pct: st.steps.pct
                 },
                 {
-                    tab: 'cardio',
-                    name: 'Km Bicicletă',
-                    color: '#eab308',
-                    bgIcon: 'bg-yellow-500/15 text-yellow-400 border-yellow-500/30',
-                    barCls: 'bg-yellow-500',
-                    pctCls: 'text-yellow-400',
+                    tab: 'cardio', name: 'Km Bicicletă',
+                    bgIcon: 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                    barCls: 'bg-rose-500', pctCls: 'text-rose-400',
                     icon: '<circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>',
                     primary: `${formatKm(st.bike.weekSum)} / ${st.bike.target} km`,
                     secondary: `Azi: ${formatKm(st.bike.day)} km • Rămas: ${formatKm(Math.max(0, Math.round((st.bike.target - st.bike.weekSum) * 10) / 10))} km`,
-                    weekInfo: `Săpt. S${d.weekNumber}`,
-                    pct: st.bike.pct
+                    weekInfo: `S${d.weekNumber}`, pct: st.bike.pct
                 }
             ];
 
@@ -951,22 +1111,19 @@
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5 min-w-0">
                             <div class="w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${c.bgIcon}">
-                                <svg class="w-4.5 h-4.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${c.icon}</svg>
                             </div>
                             <span class="text-sm font-black text-white truncate">${c.name}</span>
                         </div>
                         <span class="px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${badge.cls}">${badge.label}</span>
                     </div>
-
                     <div class="flex items-baseline justify-between gap-2">
                         <span class="text-lg font-black text-white leading-tight">${c.primary}</span>
                         <span class="text-xs font-extrabold ${c.pctCls}">${c.pct}%</span>
                     </div>
-
                     <div class="w-full h-2.5 bg-zinc-950 rounded-full overflow-hidden border border-zinc-800">
                         <div class="h-full ${c.barCls} transition-all duration-300" style="width: ${c.pct}%"></div>
                     </div>
-
                     <div class="flex items-center justify-between text-[11px] font-medium text-zinc-400">
                         <span class="truncate">${c.secondary}</span>
                         <span class="font-bold text-zinc-300 shrink-0 ml-2">${c.weekInfo}</span>
@@ -977,18 +1134,18 @@
         }
 
         /* =========================================================
-           6. RENDER TAB-URI INDIVIDUALE (ABDO, GENO, FLOTĂRI)
+           7. EXERCIȚII (ABDOMENE, GENOFLEXIUNI, FLOTĂRI)
            ========================================================= */
         function createSetCard(label, reps, done, theme, onClick) {
             const cls = {
                 emerald: done ? 'border-emerald-400 bg-emerald-500/15 text-emerald-300' : 'border-zinc-800 bg-zinc-900 text-zinc-300',
-                sky: done ? 'border-sky-400 bg-sky-500/15 text-sky-300' : 'border-zinc-800 bg-zinc-900 text-zinc-300',
-                orange: done ? 'border-orange-400 bg-orange-500/15 text-orange-300' : 'border-zinc-800 bg-zinc-900 text-zinc-300'
+                indigo:  done ? 'border-indigo-400 bg-indigo-500/15 text-indigo-300'    : 'border-zinc-800 bg-zinc-900 text-zinc-300',
+                amber:   done ? 'border-amber-400 bg-amber-500/15 text-amber-300'       : 'border-zinc-800 bg-zinc-900 text-zinc-300'
             };
             const dot = {
                 emerald: done ? 'bg-emerald-400 text-zinc-950' : 'border-2 border-zinc-700 text-transparent',
-                sky: done ? 'bg-sky-400 text-zinc-950' : 'border-2 border-zinc-700 text-transparent',
-                orange: done ? 'bg-orange-400 text-zinc-950' : 'border-2 border-zinc-700 text-transparent'
+                indigo:  done ? 'bg-indigo-400 text-white'     : 'border-2 border-zinc-700 text-transparent',
+                amber:   done ? 'bg-amber-400 text-zinc-950'   : 'border-2 border-zinc-700 text-transparent'
             };
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -1019,6 +1176,7 @@
                 const arr = getPushupsChecks(d.key); arr[idx] = !arr[idx]; pushupsState[d.key] = arr; writeJSON(KEYS.pushups, pushupsState);
             }
             renderAll();
+            scheduleSupabasePush();
         }
 
         function completeAllExercise(type) {
@@ -1026,6 +1184,7 @@
             if (type === 'abs') { absState[d.key] = Array(8).fill(true); writeJSON(KEYS.abs, absState); }
             if (type === 'pushups') { pushupsState[d.key] = Array(12).fill(true); writeJSON(KEYS.pushups, pushupsState); }
             renderAll();
+            scheduleSupabasePush();
             showToast('Toate seriile au fost bifate!');
         }
         function resetExerciseDay(type) {
@@ -1033,6 +1192,7 @@
             if (type === 'abs') { absState[d.key] = Array(8).fill(false); writeJSON(KEYS.abs, absState); }
             if (type === 'pushups') { pushupsState[d.key] = Array(12).fill(false); writeJSON(KEYS.pushups, pushupsState); }
             renderAll();
+            scheduleSupabasePush();
             showToast('Ziua a fost resetată.');
         }
 
@@ -1041,6 +1201,7 @@
             squatsState[d.key] = [true, true, true, true];
             writeJSON(KEYS.squats, squatsState);
             renderAll();
+            scheduleSupabasePush();
             showToast('Genoflexiuni completate!');
         }
         function resetSquatsDay() {
@@ -1048,6 +1209,7 @@
             squatsState[d.key] = [false, false, false, false];
             writeJSON(KEYS.squats, squatsState);
             renderAll();
+            scheduleSupabasePush();
             showToast('Genoflexiuni resetate.');
         }
 
@@ -1055,7 +1217,6 @@
             const d = getSelectedDay();
             const st = calcCategoryStats(d);
 
-            // Abdomene
             document.getElementById('abs-formula').textContent = d.abs.formula;
             document.getElementById('abs-done').textContent = st.abs.done;
             document.getElementById('abs-total').textContent = st.abs.total;
@@ -1065,7 +1226,6 @@
             const absC = getAbsChecks(d.key);
             d.abs.sets.forEach((r, i) => absG.appendChild(createSetCard(`Seria ${i+1}`, r, absC[i], 'emerald', () => toggleSet('abs', i))));
 
-            // Genoflexiuni
             document.getElementById('squats-formula').textContent = d.squats.formula;
             document.getElementById('squats-done').textContent = st.squats.done;
             document.getElementById('squats-total').textContent = st.squats.total;
@@ -1073,9 +1233,8 @@
             document.getElementById('squats-bar').style.width = `${st.squats.pct}%`;
             const sqG = document.getElementById('squats-grid'); sqG.innerHTML = '';
             const sqC = getSquatsChecks(d.key);
-            d.squats.sets.forEach((r, i) => sqG.appendChild(createSetCard(`Seria ${i+1}`, r, sqC[i], 'sky', () => toggleSet('squats', i))));
+            d.squats.sets.forEach((r, i) => sqG.appendChild(createSetCard(`Seria ${i+1}`, r, sqC[i], 'indigo', () => toggleSet('squats', i))));
 
-            // Flotări
             document.getElementById('pushups-formula').textContent = d.pushups.formula;
             document.getElementById('pushups-done').textContent = st.pushups.done;
             document.getElementById('pushups-total').textContent = st.pushups.total;
@@ -1091,7 +1250,7 @@
                 row.className = 'grid grid-cols-2 gap-2.5';
                 for (let s = 0; s < 4; s++) {
                     const idx = gi * 4 + s;
-                    row.appendChild(createSetCard(`Seria ${idx+1}`, gReps, puC[idx], 'orange', () => toggleSet('pushups', idx)));
+                    row.appendChild(createSetCard(`Seria ${idx+1}`, gReps, puC[idx], 'amber', () => toggleSet('pushups', idx)));
                 }
                 wrap.appendChild(row);
                 puG.appendChild(wrap);
@@ -1099,19 +1258,21 @@
         }
 
         /* =========================================================
-           7. RENDER CARDIO (PAȘI & BICICLETĂ)
+           8. CARDIO (PAȘI & BICICLETĂ)
            ========================================================= */
         function onStepsDayInput(raw) {
             stepsState[selectedDayKey] = Math.max(0, Math.floor(Number(raw) || 0));
             writeJSON(KEYS.steps, stepsState);
             renderCardio(false);
             renderDashboard();
+            scheduleSupabasePush();
         }
         function quickAddSteps(n) {
             stepsState[selectedDayKey] = getStepsVal(selectedDayKey) + n;
             writeJSON(KEYS.steps, stepsState);
             renderCardio(true);
             renderDashboard();
+            scheduleSupabasePush();
             showToast(`+${n.toLocaleString('ro-RO')} pași!`);
         }
         function resetStepsDay() {
@@ -1119,6 +1280,7 @@
             writeJSON(KEYS.steps, stepsState);
             renderCardio(true);
             renderDashboard();
+            scheduleSupabasePush();
             showToast('Pașii zilei au fost resetați.');
         }
 
@@ -1128,12 +1290,14 @@
             writeJSON(KEYS.bike, bikeState);
             renderCardio(false);
             renderDashboard();
+            scheduleSupabasePush();
         }
         function quickAddBike(km) {
             bikeState[selectedDayKey] = Math.round((getBikeVal(selectedDayKey) + km) * 10) / 10;
             writeJSON(KEYS.bike, bikeState);
             renderCardio(true);
             renderDashboard();
+            scheduleSupabasePush();
             showToast(`+${km} km!`);
         }
         function resetBikeDay() {
@@ -1141,6 +1305,7 @@
             writeJSON(KEYS.bike, bikeState);
             renderCardio(true);
             renderDashboard();
+            scheduleSupabasePush();
             showToast('Km bicicletă resetați.');
         }
 
@@ -1148,15 +1313,13 @@
             const d = getSelectedDay();
             const st = calcCategoryStats(d);
 
-            // Pași
             document.getElementById('steps-week-sum').textContent = st.steps.weekSum.toLocaleString('ro-RO');
             document.getElementById('steps-pct-label').textContent = `${st.steps.pct}% din 50k`;
             document.getElementById('steps-bar').style.width = `${st.steps.pct}%`;
             document.getElementById('steps-chart-week').textContent = d.weekNumber;
             document.getElementById('steps-remaining').textContent = `Rămas: ${Math.max(0, 50000 - st.steps.weekSum).toLocaleString('ro-RO')}`;
-            if (syncInputs) {
-                document.getElementById('steps-day-input').value = st.steps.day > 0 ? st.steps.day : '';
-            }
+            if (syncInputs) document.getElementById('steps-day-input').value = st.steps.day > 0 ? st.steps.day : '';
+
             const sChart = document.getElementById('steps-chart'); sChart.innerHTML = '';
             const maxS = Math.max(7500, ...st.weekDays.map(w => getStepsVal(w.key)));
             st.weekDays.forEach(w => {
@@ -1165,23 +1328,18 @@
                 const isSel = w.key === d.key;
                 const col = document.createElement('div');
                 col.className = 'flex-1 flex flex-col items-center justify-end h-full gap-1';
-                col.innerHTML = `
-                    <div class="w-full rounded-t-md ${isSel ? 'bg-purple-400' : v > 0 ? 'bg-purple-500/60' : 'bg-zinc-800'}" style="height:${h}%"></div>
-                    <span class="text-[9px] font-bold ${isSel ? 'text-white' : 'text-zinc-500'}">${RO_DAYS_SHORT[w.date.getDay()]}</span>
-                `;
+                col.innerHTML = `<div class="w-full rounded-t-md ${isSel ? 'bg-sky-400' : v > 0 ? 'bg-sky-500/60' : 'bg-zinc-800'}" style="height:${h}%"></div><span class="text-[9px] font-bold ${isSel ? 'text-white' : 'text-zinc-500'}">${RO_DAYS_SHORT[w.date.getDay()]}</span>`;
                 sChart.appendChild(col);
             });
 
-            // Bicicletă
             document.getElementById('bike-week-target').textContent = st.bike.target;
             document.getElementById('bike-week-sum').textContent = formatKm(st.bike.weekSum);
             document.getElementById('bike-pct-label').textContent = `${st.bike.pct}%`;
             document.getElementById('bike-bar').style.width = `${st.bike.pct}%`;
             document.getElementById('bike-chart-week').textContent = d.weekNumber;
             document.getElementById('bike-remaining').textContent = `Rămas: ${formatKm(Math.max(0, Math.round((st.bike.target - st.bike.weekSum) * 10) / 10))} km`;
-            if (syncInputs) {
-                document.getElementById('bike-day-input').value = st.bike.day > 0 ? st.bike.day : '';
-            }
+            if (syncInputs) document.getElementById('bike-day-input').value = st.bike.day > 0 ? st.bike.day : '';
+
             const bChart = document.getElementById('bike-chart'); bChart.innerHTML = '';
             const maxB = Math.max(Math.ceil(st.bike.target / 7), ...st.weekDays.map(w => getBikeVal(w.key)));
             st.weekDays.forEach(w => {
@@ -1190,16 +1348,13 @@
                 const isSel = w.key === d.key;
                 const col = document.createElement('div');
                 col.className = 'flex-1 flex flex-col items-center justify-end h-full gap-1';
-                col.innerHTML = `
-                    <div class="w-full rounded-t-md ${isSel ? 'bg-yellow-400' : v > 0 ? 'bg-yellow-500/60' : 'bg-zinc-800'}" style="height:${h}%"></div>
-                    <span class="text-[9px] font-bold ${isSel ? 'text-white' : 'text-zinc-500'}">${RO_DAYS_SHORT[w.date.getDay()]}</span>
-                `;
+                col.innerHTML = `<div class="w-full rounded-t-md ${isSel ? 'bg-rose-400' : v > 0 ? 'bg-rose-500/60' : 'bg-zinc-800'}" style="height:${h}%"></div><span class="text-[9px] font-bold ${isSel ? 'text-white' : 'text-zinc-500'}">${RO_DAYS_SHORT[w.date.getDay()]}</span>`;
                 bChart.appendChild(col);
             });
         }
 
         /* =========================================================
-           8. CALENDAR LUNAR, TABEL S1–S53 & BACKUP JSON
+           9. CALENDAR LUNAR, TABEL S1–S53 & BACKUP JSON
            ========================================================= */
         function initCalendarMonthSelect() {
             const sel = document.getElementById('calendar-month-select');
@@ -1269,30 +1424,23 @@
                 tr.className = isCur ? 'bg-emerald-500/10' : '';
                 tr.innerHTML = `
                     <td class="py-2 px-2.5 font-black ${isCur ? 'text-emerald-300' : 'text-white'}">S${w}</td>
-                    <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${w <= 14 ? 'bg-sky-500/15 text-sky-300' : 'bg-orange-500/15 text-orange-300'}">${w <= 14 ? 'F1' : 'F2'}</span></td>
+                    <td class="py-2 px-2"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${w <= 14 ? 'bg-indigo-500/15 text-indigo-300' : 'bg-amber-500/15 text-amber-300'}">${w <= 14 ? 'F1' : 'F2'}</span></td>
                     <td class="py-2 px-2 text-emerald-300 font-semibold">${first.abs.total}</td>
-                    <td class="py-2 px-2 text-sky-300 font-semibold">${first.squats.total}</td>
-                    <td class="py-2 px-2 text-orange-300 font-semibold">${first.pushups.total}</td>
-                    <td class="py-2 px-2 text-right text-yellow-300 font-bold">${first.bikeTarget} km</td>
+                    <td class="py-2 px-2 text-indigo-300 font-semibold">${first.squats.total}</td>
+                    <td class="py-2 px-2 text-amber-300 font-semibold">${first.pushups.total}</td>
+                    <td class="py-2 px-2 text-sky-300 font-semibold">50k</td>
+                    <td class="py-2 px-2 text-right text-rose-300 font-bold">${first.bikeTarget} km</td>
                 `;
                 tb.appendChild(tr);
             }
         }
 
         function exportBackupJSON() {
-            const payload = {
-                version: 4,
-                exportedAt: new Date().toISOString(),
-                [KEYS.abs]: absState,
-                [KEYS.squats]: squatsState,
-                [KEYS.pushups]: pushupsState,
-                [KEYS.steps]: stepsState,
-                [KEYS.bike]: bikeState
-            };
+            const payload = { ...buildSyncPayload(), exportedAt: new Date().toISOString() };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = url; a.download = `fitness-mobil-backup-${formatDateKey(new Date())}.json`;
+            a.href = url; a.download = `fitness-backup-${formatDateKey(new Date())}.json`;
             document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             showToast('Backup JSON descărcat!');
         }
@@ -1303,17 +1451,9 @@
             r.onload = (ev) => {
                 try {
                     const p = JSON.parse(ev.target.result);
-                    if (p[KEYS.abs]) absState = p[KEYS.abs];
-                    if (p[KEYS.squats]) squatsState = p[KEYS.squats];
-                    if (p[KEYS.pushups]) pushupsState = p[KEYS.pushups];
-                    if (p[KEYS.steps]) stepsState = p[KEYS.steps];
-                    if (p[KEYS.bike]) bikeState = p[KEYS.bike];
-                    writeJSON(KEYS.abs, absState);
-                    writeJSON(KEYS.squats, squatsState);
-                    writeJSON(KEYS.pushups, pushupsState);
-                    writeJSON(KEYS.steps, stepsState);
-                    writeJSON(KEYS.bike, bikeState);
+                    applySyncPayload(p);
                     renderAll();
+                    scheduleSupabasePush();
                     showToast('Backup importat cu succes!');
                 } catch { showToast('Fișier JSON invalid!'); }
                 e.target.value = '';
@@ -1332,6 +1472,7 @@
             writeJSON(KEYS.bike, bikeState);
             closeResetModal();
             renderAll();
+            scheduleSupabasePush();
             showToast('Toate datele au fost șterse.');
         }
 
@@ -1341,7 +1482,7 @@
             document.getElementById('toast-msg').textContent = msg;
             t.classList.remove('opacity-0');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2000);
+            toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
         }
 
         function renderAll() {
@@ -1359,6 +1500,9 @@
             initCalendarMonthSelect();
             syncCalendarMonth();
             renderAll();
+            if (initSupabaseClient()) {
+                pullFromSupabase(false);
+            }
         });
     </script>
 </body>
