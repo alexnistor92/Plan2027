@@ -92,14 +92,34 @@
       return Math.min(53, Math.max(1, Math.floor(diff / 7) + 1));
     }
 
-    // Progresie în 2 faze: S1–S14 săptămânal, S15–S53 la 2 săptămâni
+    // Progresie: S1–S14 săptămânal; după martie (S15+):
+    // - Bicicletă: o dată la 2 săptămâni
+    // - Abdomene & Genoflexiuni: o dată la 3 săptămâni
+    // - Flotări: o dată la 4 săptămâni
     function getLevel(week) {
       if (week <= 14) return week - 1;
       return 13 + Math.floor((week - 13) / 2);
     }
 
+    function getLevel3w(week) {
+      if (week <= 14) return week - 1;
+      return 13 + Math.floor((week - 12) / 3);
+    }
+
+    function getLevel4w(week) {
+      if (week <= 14) return week - 1;
+      return 13 + Math.floor((week - 11) / 4);
+    }
+
     function getPhaseLabel(week) {
-      return week <= 14 ? "Faza 1 (săpt.)" : "Faza 2 (la 2 săpt.)";
+      return week <= 14 ? "Faza 1 (săpt.)" : "Faza 2 (2/3/4 săpt.)";
+    }
+
+    function getCatPhaseLabel(cat, week) {
+      if (week <= 14) return "Faza 1 (săpt.)";
+      if (cat === "flot") return "Faza 2 (la 4 săpt.)";
+      if (cat === "abdo" || cat === "geno") return "Faza 2 (la 3 săpt.)";
+      return "Faza 2 (la 2 săpt.)";
     }
 
     function getWeekDates(week) {
@@ -136,13 +156,15 @@
     }
 
     function getTargetsForWeek(week) {
-      const lvl = getLevel(week);
-      const abdo = [50, 50, 40, 40, 30, 30, 20, 20].map(x => x + lvl * 5);
-      const geno = [20, 20, 10, 10].map(x => x + lvl * 5);
-      const flot = [5, 5, 5,3,3].map(x => x + lvl * 2);
+      const lvl2 = getLevel(week);
+      const lvl3 = getLevel3w(week);
+      const lvl4 = getLevel4w(week);
+      const abdo = [50, 50, 40, 40, 30, 30, 20, 20].map(x => x + lvl3 * 5);
+      const geno = [20, 20, 10, 10].map(x => x + lvl3 * 5);
+      const flot = [5, 5, 3, 3].map(x => x + lvl4 * 2);
       const pasiWeek = 50000;
-      const bikeWeek = 50 + lvl * 10;
-      return { week, lvl, abdo, geno, flot, pasiWeek, bikeWeek };
+      const bikeWeek = 50 + lvl2 * 10;
+      return { week, lvl: lvl2, lvl2, lvl3, lvl4, abdo, geno, flot, pasiWeek, bikeWeek };
     }
 
     function calcRangeStats(dates) {
@@ -613,6 +635,7 @@
       const doneReps = checks.reduce((s, c, i) => s + (c ? repsArr[i] : 0), 0);
       const totalReps = repsArr.reduce((s, x) => s + x, 0);
       const pct = Math.round((done / repsArr.length) * 100);
+      const catLvl = cat === "flot" ? getLevel4w(week) : (cat === "abdo" || cat === "geno") ? getLevel3w(week) : getLevel(week);
 
       return `
         <div class="bg-slate-800/90 border border-slate-700/80 rounded-2xl p-4">
@@ -621,7 +644,7 @@
               <span class="text-2xl">${icon}</span>
               <div>
                 <h2 class="text-lg font-bold text-white leading-tight">${title}</h2>
-                <div class="text-xs text-slate-400">S${week} • Nivel ${getLevel(week)} (${getPhaseLabel(week)})</div>
+                <div class="text-xs text-slate-400">S${week} • Nivel ${catLvl} (${getCatPhaseLabel(cat, week)})</div>
               </div>
             </div>
             <div class="text-right">
